@@ -1,0 +1,29 @@
+import { Steps } from "nextra/components";
+import MethodCards from "@/components/docs/methodCards";
+
+# Acquisition
+
+_Acquisition_ describes the process of picking a new set of points to evaluate, given the previously fitted surrogate model. 
+
+For this process, three types of methods are considered.
+
+<Steps>
+  ### Utility Function
+
+  Given a surrogate model, the utility function returns a single point to evaluate next.
+
+  <MethodCards path="/docs/currybo/acquisition/utility_functions" />
+
+  ### Acquisition Strategy
+
+  Given a utility function, the acquisition strategy determines how the utility function is called to return a single point to evaluate next.
+
+  <MethodCards path="/docs/currybo/acquisition/acquisition_strategies" />
+
+  ### Batching Strategy
+
+  Given an acquisition strategy, the batching strategy returns $q$ points, each of which are picked by some acquisition strategy.
+
+  <MethodCards path="/docs/currybo/acquisition/batching_strategies" />
+
+</Steps>

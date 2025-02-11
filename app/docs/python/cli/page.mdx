@@ -1,0 +1,29 @@
+# CLI
+
+## Arguments
+
+### `--help`
+
+Print the help message and exit.
+
+### `--dataset`
+
+Required
+
+Specify which dataset to load. Choose one of `{Cernak,Denmark,Doyle,Deoxyfluorination,Borylation}`.
+
+### `--not-enhanced`
+
+By default, CurryBO will use enhanced datasets. Use this flag to use the standard data set.
+
+### `--budget BUDGET`
+
+Maximum number of observations to perform before exiting.
+
+### `--jobs JOBS`
+
+Number of jobs with different seeds to run.
+
+### `--workers WORKERS`
+
+Number of workers to use for parralel job execution. CurryBO will use `WORKERS` of threads simultaneously, until all jobs are finished.
