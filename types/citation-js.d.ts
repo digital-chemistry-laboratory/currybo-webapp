@@ -1,4 +1,4 @@
-declare module '@citation-js/core' {
+declare module "@citation-js/core" {
   interface CiteOptions {
     format?: string;
     template?: string;
@@ -6,7 +6,7 @@ declare module '@citation-js/core' {
   }
 
   interface CSLDate {
-    'date-parts': number[][];
+    "date-parts": number[][];
     literal?: string;
     raw?: string;
   }
@@ -27,38 +27,38 @@ declare module '@citation-js/core' {
   }
 
   type CSLItemType =
-    | 'article' // Generic article
-    | 'article-journal' // Journal article
-    | 'article-magazine' // Magazine article
-    | 'article-newspaper' // Newspaper article
-    | 'book' // Book
-    | 'chapter' // Book chapter
-    | 'entry' // Dictionary or encyclopedia entry
-    | 'entry-dictionary' // Dictionary entry
-    | 'entry-encyclopedia' // Encyclopedia entry
-    | 'manuscript' // Manuscript
-    | 'paper-conference' // Conference paper
-    | 'patent' // Patent
-    | 'report' // Report
-    | 'thesis' // Thesis
-    | 'webpage' // Webpage
-    | 'bill' // Bill
-    | 'case' // Legal case
-    | 'graphic' // Graphic
-    | 'interview' // Interview
-    | 'legislation' // Legislation
-    | 'motion_picture' // Motion picture (film)
-    | 'song' // Song
-    | 'speech' // Speech
-    | 'map' // Map
-    | 'broadcast' // Broadcast (e.g., TV show, podcast)
-    | 'personal_communication' // Personal communication
-    | 'software' // Software
-    | 'dataset' // Dataset
-    | 'figure' // Figure
-    | 'post' // Post (e.g., blog post)
-    | 'document' // Generic document
-    | 'other'; // Other types not covered above
+    | "article" // Generic article
+    | "article-journal" // Journal article
+    | "article-magazine" // Magazine article
+    | "article-newspaper" // Newspaper article
+    | "book" // Book
+    | "chapter" // Book chapter
+    | "entry" // Dictionary or encyclopedia entry
+    | "entry-dictionary" // Dictionary entry
+    | "entry-encyclopedia" // Encyclopedia entry
+    | "manuscript" // Manuscript
+    | "paper-conference" // Conference paper
+    | "patent" // Patent
+    | "report" // Report
+    | "thesis" // Thesis
+    | "webpage" // Webpage
+    | "bill" // Bill
+    | "case" // Legal case
+    | "graphic" // Graphic
+    | "interview" // Interview
+    | "legislation" // Legislation
+    | "motion_picture" // Motion picture (film)
+    | "song" // Song
+    | "speech" // Speech
+    | "map" // Map
+    | "broadcast" // Broadcast (e.g., TV show, podcast)
+    | "personal_communication" // Personal communication
+    | "software" // Software
+    | "dataset" // Dataset
+    | "figure" // Figure
+    | "post" // Post (e.g., blog post)
+    | "document" // Generic document
+    | "other"; // Other types not covered above
 
   interface CSLJSON {
     abstract?: string;
@@ -115,6 +115,6 @@ declare module '@citation-js/core' {
 
   export class Cite {
     constructor(data: CSLJSON | CSLJSON[] | string);
-    format(type: string, options: { format: string, template?: string })
+    format(type: string, options: { format: string; template?: string });
   }
 }

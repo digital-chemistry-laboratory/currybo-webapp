@@ -1,4 +1,4 @@
-import type { MetaRecord } from 'nextra';
+import type { MetaRecord } from "nextra";
 
 const meta: MetaRecord = {
   index: {
@@ -9,7 +9,7 @@ const meta: MetaRecord = {
   },
   webapp: {
     title: "Web Application",
-  }
-}
+  },
+};
 
 export default meta;

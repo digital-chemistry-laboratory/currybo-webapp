@@ -1,4 +1,4 @@
-import type { MetaRecord } from 'nextra';
+import type { MetaRecord } from "nextra";
 
 const meta: MetaRecord = {
   /*index: {
@@ -13,12 +13,12 @@ const meta: MetaRecord = {
     title: "Web Interface",
   },*/
   index: {
-    display: "hidden"
+    display: "hidden",
   },
   docs: {
     title: "CurryBO Docs",
-    display: "children"
-  }
-}
+    display: "children",
+  },
+};
 
 export default meta;

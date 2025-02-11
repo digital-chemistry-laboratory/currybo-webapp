@@ -9,18 +9,29 @@ export function Cards({ children }: { children: ReactNode }) {
   );
 }
 
-export function Card({ title, href, icon, description }: { title: string, href: string, icon?: ReactNode, descrption?: string }) {
+export function Card({
+  title,
+  href,
+  icon,
+  description,
+}: {
+  title: string;
+  href: string;
+  icon?: ReactNode;
+  description?: string;
+}) {
   return (
-    <Link className="rounded-lg bg-white flex gap-2 border border-zinc-200 p-4 shadow-sm text-zinc-400 hover:border-zinc-300 hover:text-black dark:bg-zinc-900 dark:text-zinc-600 dark:border-zinc-700 dark:hover:border-zinc-600 dark:hover:text-white transition transition-150 overflow-hidden" href={href}>
-      {icon && (
-        <div className="grow-none">
-          {icon}
-        </div>
-      )}
+    <Link
+      className="rounded-lg bg-white flex gap-2 border border-zinc-200 p-4 shadow-sm text-zinc-400 hover:border-zinc-300 hover:text-black dark:bg-zinc-900 dark:text-zinc-600 dark:border-zinc-700 dark:hover:border-zinc-600 dark:hover:text-white transition transition-150 overflow-hidden"
+      href={href}
+    >
+      {icon && <div className="grow-none">{icon}</div>}
       <div className="grow">
         <p className="font-bold text-md text-black dark:text-white">{title}</p>
         {description && (
-          <p className="text-zinc-500 text-sm dark:text-zinc-400 mt-2">{description}</p>
+          <p className="text-zinc-500 text-sm dark:text-zinc-400 mt-2">
+            {description}
+          </p>
         )}
       </div>
     </Link>

@@ -1,15 +1,14 @@
-import { normalizePages } from 'nextra/normalize-pages';
-import { getPageMap } from 'nextra/page-map';
-import { Cards, Card } from '@/components/docs/cards';
+import { normalizePages } from "nextra/normalize-pages";
+import { getPageMap } from "nextra/page-map";
+import { Cards, Card } from "@/components/docs/cards";
 import { IconArrowRight } from "@tabler/icons-react";
 
 export async function getPosts({ path }: { path: string }) {
   const { directories } = normalizePages({
     list: await getPageMap(path),
-    route: path
-  })
-  return directories
-    .filter(post => post.name !== 'index');
+    route: path,
+  });
+  return directories.filter((post) => post.name !== "index");
 }
 
 export default async function MethodCards({ path }: { path: string }) {
