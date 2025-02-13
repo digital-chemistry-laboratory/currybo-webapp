@@ -8,9 +8,13 @@ test:
   image: docker:stable
   services:
     - "docker:dind"
+      entrypoint: ["env", "-u", "DOCKER_HOST"]
+      command: ["dockerd-entrypoint.sh"]
+      alias: docker
   variables:
     GIT_SUBMODULE_STRATEGY: normal
     DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
   script:
     - docker build -t "$CI_REGISTRY/$CI_REGISTRY_IMAGE:latest" ./
   environment:
@@ -23,9 +27,13 @@ build:
   image: docker:stable
   services:
     - "docker:dind"
+      entrypoint: ["env", "-u", "DOCKER_HOST"]
+      command: ["dockerd-entrypoint.sh"]
+      alias: docker
   variables:
     GIT_SUBMODULE_STRATEGY: normal
     DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
   script:
     - docker build -t "$CI_REGISTRY/$CI_REGISTRY_IMAGE:latest" ./
     - docker push "$CI_REGISTRY/$CI_REGISTRY_IMAGE:latest"
