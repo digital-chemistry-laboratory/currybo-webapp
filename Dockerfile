@@ -7,7 +7,7 @@ WORKDIR /currybo
 
 COPY package.json .
 COPY package-lock.json .
-RUN npm install
+RUN npm config set timeout 600000 && npm install
 
 COPY . .
 RUN npm run build
