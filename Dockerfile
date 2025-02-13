@@ -14,4 +14,4 @@ RUN npm run build
 
 EXPOSE 3000
 
-CMD ["bash", "entrypoint.sh"]
+CMD ["sh", "entrypoint.sh"]
