@@ -33,13 +33,3 @@ build:
     name: production
   only:
     - main
-
-deploy:
-  stage: deploy
-  image: alpine:latest
-  script:
-    - chmod og= $SSH_PRIVATE_KEY
-    - apk update && apk add openssh-client
-    - ssh -i $SSH_PRIVATE_KEY -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_HOST "docker service update --force --image $CI_REGISTRY/$CI_REGISTRY_IMAGE:latest $CI_REGISTRY_IMAGE"
-  only:
-    - main
