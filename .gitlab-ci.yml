@@ -6,7 +6,7 @@ test:
   stage: build
   image: docker:stable
   services:
-    - "docker:dind"
+    - name: "docker:dind"
       entrypoint: ["env", "-u", "DOCKER_HOST"]
       command: ["dockerd-entrypoint.sh"]
       alias: docker
@@ -25,7 +25,7 @@ build:
   stage: build
   image: docker:stable
   services:
-    - "docker:dind"
+    - name: "docker:dind"
       entrypoint: ["env", "-u", "DOCKER_HOST"]
       command: ["dockerd-entrypoint.sh"]
       alias: docker
