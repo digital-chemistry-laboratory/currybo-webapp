@@ -1,0 +1,62 @@
+import path from "path";
+import { readdirSync } from "node:fs";
+
+import Animation from "@/components/animation";
+import animationData from "@/public/hero/data.json";
+
+interface ImagesType {
+  [key: string]: string[];
+}
+
+export default function Hero() {
+  const folders = ["thiols", "imines", "catalysts"];
+  const basePath = path.join(process.cwd(), "public", "hero");
+  const staticPath = path.join("/", "hero");
+  const files = folders.reduce(
+    (acc, val) => ({
+      ...acc,
+      [val]: readdirSync(path.join(basePath, val)).map((f) =>
+        path.join(staticPath, val, f),
+      ),
+    }),
+    {},
+  ) as ImagesType;
+
+  const start = folders.reduce(
+    (acc, val) => ({
+      ...acc,
+      [val]: Math.floor(Math.random() * files[val].length),
+    }),
+    {},
+  );
+
+  return (
+    <div className="w-full">
+      <div className="my-16">
+        <h1 className="text-center font-black text-7xl mb-8">
+          <span className="bg-gradient-to-tl from-amber-600 to-red-600 bg-clip-text text-transparent">
+            Optimize
+          </span>{" "}
+          for General Reaction Conditions
+        </h1>
+        <p className="text-center text-3xl">
+          CurryBO allows you to get the{" "}
+          <span className="font-black bg-gradient-to-tl from-amber-600 to-red-600 bg-clip-text text-transparent">
+            highest precision
+          </span>{" "}
+          with the{" "}
+          <span className="font-black bg-gradient-to-tl from-amber-600 to-red-600 bg-clip-text text-transparent">
+            least experiments
+          </span>
+        </p>
+      </div>
+      <Animation images={files} data={animationData} start={start} />
+      <div className="text-center text-2xl italic p-8 border-l-4 border border-amber-600 mt-4 bg-amber-50/30 rounded-lg backdrop-blur-sm">
+        <p>
+          What catalyst do I have to pick in order to get the best average
+          enantioselectivity?
+        </p>
+      </div>
+    </div>
+  );
+}
