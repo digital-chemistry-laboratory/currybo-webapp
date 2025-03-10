@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, createRef } from "react";
 
 import { CSSTransition, TransitionGroup } from "react-transition-group";
 
@@ -29,10 +29,10 @@ export default function Animation({
   const [imine, setImine] = useState<number>(start.imines);
   const [catalyst, setCatalyst] = useState<number>(start.catalysts);
 
-  const nodeRefThiol = useRef(null);
-  const nodeRefImine = useRef(null);
-  const nodeRefCatalyst = useRef(null);
-  const nodeRefDDG = useRef(null);
+  const nodeRefThiol = createRef<HTMLImageElement>();
+  const nodeRefImine = createRef<HTMLImageElement>();
+  const nodeRefCatalyst = createRef<HTMLImageElement>();
+  const nodeRefDDG = createRef<HTMLParagraphElement>();
 
   const singleTypes = ["catalyst", "imine", "thiol"];
   const dataKey = singleTypes
