@@ -32,7 +32,7 @@ export default function Hero() {
 
   return (
     <div className="w-full">
-      <div className="my-16">
+      <div className="mb-16">
         <h1 className="text-center font-black text-7xl mb-8">
           <span className="bg-gradient-to-tl from-amber-600 to-red-600 bg-clip-text text-transparent">
             Optimize
@@ -51,7 +51,7 @@ export default function Hero() {
         </p>
       </div>
       <Animation images={files} data={animationData} start={start} />
-      <div className="text-center text-2xl italic p-8 border-l-4 border border-amber-600 mt-4 bg-amber-50/30 rounded-lg backdrop-blur-sm">
+      <div className="text-center text-2xl italic p-8 border-l-4 border border-amber-600 mt-4 bg-amber-50/30 rounded-lg backdrop-blur-sm max-w-[1200px] mx-auto w-full">
         <p>
           What catalyst do I have to pick in order to get the best average
           enantioselectivity?

@@ -61,7 +61,7 @@ export default function Animation({
   }, [thiol, imine, catalyst]);
 
   return (
-    <div className="flex gap-16 items-center p-4 bg-amber-50/30 rounded-lg text-black h-128 w-full backdrop-blur-md border border-neutral-300">
+    <div className="flex gap-16 items-center p-4 bg-amber-50/30 dark:bg-amber-900/30 rounded-lg text-black h-128 w-full backdrop-blur-md border border-neutral-300 text-black dark:text-white max-w-[1200px] mx-auto">
       <TransitionGroup className="flex-1 w-full relative h-full">
         <CSSTransition
           key={thiol} // This key ensures a new transition is triggered each time `thiol` changes
@@ -73,7 +73,7 @@ export default function Animation({
           <div className="absolute w-full h-full left-0 top-0 flex flex-col items-center text-lg">
             <p className="flex-none invisible">Thiol</p>
             <img
-              className="flex-1"
+              className="flex-1 invert-none dark:invert"
               src={images.thiols[thiol]}
               ref={nodeRefThiol}
             />
@@ -93,7 +93,7 @@ export default function Animation({
           <div className="absolute w-full h-full left-0 top-0 flex flex-col items-center text-lg">
             <p className="flex-none invisible">Imine</p>
             <img
-              className="flex-1"
+              className="flex-1 invert-none dark:invert"
               src={images.imines[imine]}
               ref={nodeRefImine}
             />
@@ -113,11 +113,18 @@ export default function Animation({
               nodeRef={nodeRefCatalyst}
             >
               <div className="absolute bottom-0 left-0 w-full">
-                <img src={images.catalysts[catalyst]} ref={nodeRefCatalyst} />
+                <img
+                  src={images.catalysts[catalyst]}
+                  ref={nodeRefCatalyst}
+                  className="invert-none dark:invert"
+                />
               </div>
             </CSSTransition>
           </TransitionGroup>
-          <img src="/hero/arrow.svg" className="w-full flex-none" />
+          <img
+            src="/hero/arrow.svg"
+            className="w-full flex-none invert-none dark:invert"
+          />
           <div className="w-full flex-1" />
         </div>
         <p className="flex-none">Catalyst</p>
