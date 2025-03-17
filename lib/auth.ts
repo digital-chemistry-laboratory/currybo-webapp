@@ -50,6 +50,7 @@ const providers: Provider[] = [
         username: searchEntries[0].uid as string,
         firstName: searchEntries[0].givenName as string,
         lastName: searchEntries[0].sn as string,
+        name: `${searchEntries[0].givenName} ${searchEntries[0].sn}`,
         email: searchEntries[0].mail as string,
       };
 

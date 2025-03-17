@@ -7,13 +7,14 @@ export default function Icon({
   className,
 }: {
   name: string;
-  size?: number;
+  size?: number | string;
   color?: string;
   className?: string;
 }) {
   return (
     <span
-      className={`material-symbols-outlined ${className || ""}`}
+      className={`${className ?? ""} text-[14pt] material-symbols-outlined`}
+      style={{ fontSize: size }}
       aria-hidden
     >
       {name}

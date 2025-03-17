@@ -44,7 +44,6 @@ export default async function Login(props: { searchParams: SearchParams }) {
   };
 
   const locale = await getCurrentLocale();
-  console.log(locale);
 
   const iconSize = 48;
 

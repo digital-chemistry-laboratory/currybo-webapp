@@ -2,18 +2,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 
+import { SessionProvider } from "next-auth/react";
+
 import Auth from "@/components/auth";
 import ColorSchemeSwitcher from "@/components/nav/colorSchemeSwitcher";
 import LanguageSwitcher from "@/components/nav/languageSwitcher";
 import MobileNav from "@/components/nav/mobileNav";
 
-import { getI18n } from "@/locales/server";
+import { getI18n, getCurrentLocale } from "@/locales/server";
+import { I18nProviderClient } from "@/locales/client";
 
 export default async function Nav() {
   const headersList = await headers();
   const pathname = headersList.get("x-current-path") || "undef";
 
   const t = await getI18n();
+  const locale = await getCurrentLocale();
 
   let navItems = [
     {
@@ -77,7 +81,11 @@ export default async function Nav() {
             </div>
             <div className="flex">
               <ColorSchemeSwitcher />
-              <Auth />
+              <SessionProvider>
+                <I18nProviderClient locale={locale}>
+                  <Auth />
+                </I18nProviderClient>
+              </SessionProvider>
             </div>
           </div>
         </div>

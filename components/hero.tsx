@@ -4,12 +4,15 @@ import { readdirSync } from "node:fs";
 import Animation from "@/components/animation";
 import animationData from "@/public/hero/data.json";
 
+import { getCurrentLocale } from "@/locales/server";
+import { I18nProviderClient } from "@/locales/client";
+
 interface ImagesType {
   [key: string]: string[];
 }
 
-export default function Hero() {
-  const folders = ["thiols", "imines", "catalysts"];
+export default async function Hero() {
+  const folders = ["substrate", "base", "fluoride"];
   const basePath = path.join(process.cwd(), "public", "hero");
   const staticPath = path.join("/", "hero");
   const files = folders.reduce(
@@ -29,6 +32,8 @@ export default function Hero() {
     }),
     {},
   );
+
+  const locale = await getCurrentLocale();
 
   return (
     <div className="w-full">
@@ -50,7 +55,9 @@ export default function Hero() {
           </span>
         </p>
       </div>
-      <Animation images={files} data={animationData} start={start} />
+      <I18nProviderClient locale={locale}>
+        <Animation images={files} data={animationData} start={start} />
+      </I18nProviderClient>
       <div className="text-center text-2xl italic p-8 border-l-4 border border-amber-600 mt-4 bg-amber-50/30 rounded-lg backdrop-blur-sm max-w-[1200px] mx-auto w-full">
         <p>
           What catalyst do I have to pick in order to get the best average
