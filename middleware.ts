@@ -56,7 +56,7 @@ export function middleware(request: NextRequest) {
 
   if (!pathnameHasLocale) {
     request.nextUrl.pathname = `/${locale}${pathname}`;
-    return Response.redirect(request.nextUrl, { headers });
+    return Response.redirect(request.nextUrl);
   }
 
   return NextResponse.next({ headers });
