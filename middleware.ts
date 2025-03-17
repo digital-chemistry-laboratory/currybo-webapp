@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { match } from "@formatjs/intl-localematcher";
 import Negotiator from "negotiator";
 
+const LOCALE_HEADER = "X-Next-Locale";
 const locales = ["en", "de"];
 
 function getLocale(request: NextRequest, current: string) {
@@ -33,7 +34,7 @@ export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   headers.set("x-current-path", pathname);
-  if(/^\/docs.*$/.test(pathname)) return NextResponse.next({ headers });
+  if (/^\/docs.*$/.test(pathname)) return NextResponse.next({ headers });
 
   const pathnameHasLocale = locales.some(
     (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`,
@@ -51,9 +52,11 @@ export function middleware(request: NextRequest) {
       ? getLocale(request, current.substr(1, 2))
       : getLocale(request, "");
 
+  headers.set(LOCALE_HEADER, locale);
+
   if (!pathnameHasLocale) {
     request.nextUrl.pathname = `/${locale}${pathname}`;
-    return Response.redirect(request.nextUrl);
+    return Response.redirect(request.nextUrl, { headers });
   }
 
   return NextResponse.next({ headers });

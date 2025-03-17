@@ -24,11 +24,9 @@ export default async function Nav() {
     {
       title: t("docs"),
       uri: "/docs",
-      isActive: /^\/docs$/.test(pathname)
-    }
+      isActive: /^\/docs$/.test(pathname),
+    },
   ];
-
-  if(pathname === "undef" || /^\/docs.*$/.test(pathname)) return <></>;
 
   return (
     <div>
