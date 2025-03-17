@@ -36,11 +36,15 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
+  console.log(await getPageMap());
+  const pageMap = (await getPageMap()).filter(
+    (ele) => !("name" in ele && ele.name === "[locale]"),
+  );
   return (
     <>
       <Layout
         navbar={navbar}
-        pageMap={await getPageMap()}
+        pageMap={pageMap}
         docsRepositoryBase="https://gitlab.ethz.ch/digital-chemistry-laboratory/currybo/-/tree/main"
         footer={footer}
       >

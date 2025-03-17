@@ -11,7 +11,7 @@ import { getI18n } from "@/locales/server";
 
 export default async function Nav() {
   const headersList = await headers();
-  const pathname = headersList.get("x-current-path") || "";
+  const pathname = headersList.get("x-current-path") || "undef";
 
   const t = await getI18n();
 
@@ -21,7 +21,14 @@ export default async function Nav() {
       uri: "/",
       isActive: /^\/(en|de)$/.test(pathname),
     },
+    {
+      title: t("docs"),
+      uri: "/docs",
+      isActive: /^\/docs$/.test(pathname)
+    }
   ];
+
+  if(pathname === "undef" || /^\/docs.*$/.test(pathname)) return <></>;
 
   return (
     <div>

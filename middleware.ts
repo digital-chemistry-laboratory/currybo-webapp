@@ -33,6 +33,7 @@ export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   headers.set("x-current-path", pathname);
+  if(/^\/docs.*$/.test(pathname)) return NextResponse.next({ headers });
 
   const pathnameHasLocale = locales.some(
     (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`,
@@ -59,5 +60,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|static|.*\\..*|_next|favicon.ico|robots.txt).*)"],
+  matcher: ["/((?!api|static|images|.*\\..*|_next|favicon.ico|robots.txt).*)"],
 };

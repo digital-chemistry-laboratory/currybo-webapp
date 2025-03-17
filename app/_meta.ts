@@ -12,9 +12,9 @@ const meta: MetaRecord = {
   docs: {
     title: "Web Interface",
   },*/
-  index: {
-    display: "hidden",
-  },
+  //index: {
+  //  display: "hidden",
+  //},
   docs: {
     title: "CurryBO Docs",
     display: "children",

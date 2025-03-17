@@ -4,4 +4,5 @@ export default {
   username: "Benutzername",
   password: "Passwort",
   signIn: "Anmelden",
+  docs: "Dokumentation",
 } as const;
