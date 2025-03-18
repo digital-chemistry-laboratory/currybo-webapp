@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-//import { auth, signIn, signOut } from "@/lib/auth";
+import { Fragment } from "react";
 import { useSession, signIn, signOut } from "next-auth/react";
 
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
@@ -11,7 +10,6 @@ import { useI18n } from "@/locales/client";
 import Icon from "@/components/icon";
 
 export default function Auth() {
-  const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const { data: session } = useSession();
   const t = useI18n();
 
@@ -37,18 +35,20 @@ export default function Auth() {
         </form>
       ) : (
         <Menu>
-          <MenuButton>
-            <div>
-              <div className="cursor-pointer flex text-sm items-center gap-2">
+          <MenuButton as={Fragment}>
+            {({ active }) => (
+              <button className="cursor-pointer flex text-sm items-center gap-2">
                 <Icon name="account_circle" className="text-md" size="14pt" />
-                {session.user?.name ?? ""}
+                <span className="hidden lg:block">
+                  {session.user?.name ?? ""}
+                </span>
                 <Icon
-                  name={menuOpen ? "expand_less" : "expand_more"}
-                  className="text-md"
+                  name="expand_more"
+                  className={`text-md transition duration-100 ${active ? "rotate-180" : "rotate-0"}`}
                   size="14pt"
                 />
-              </div>
-            </div>
+              </button>
+            )}
           </MenuButton>
           <MenuItems
             anchor={{ gap: 4, to: "bottom end" }}

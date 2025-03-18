@@ -65,7 +65,7 @@ export default function Animation({
   }, [substrate, base, fluoride]);
 
   return (
-    <div className="flex gap-16 items-center p-4 bg-amber-50/30 dark:bg-amber-900/30 rounded-lg text-black h-128 w-full backdrop-blur-md border border-neutral-300 text-black dark:text-white max-w-[1200px] mx-auto">
+    <div className="flex gap-4 lg:gap-16 items-center p-4 bg-amber-50/30 dark:bg-amber-900/30 rounded-lg text-black h-64 lg:h-128 w-full backdrop-blur-md border border-neutral-300 text-black dark:text-white max-w-[1200px] mx-auto">
       <TransitionGroup className="flex-1 w-full relative h-full">
         <CSSTransition
           key={substrate} // This key ensures a new transition is triggered each time `substrate` changes

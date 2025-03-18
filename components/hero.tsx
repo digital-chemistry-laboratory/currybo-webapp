@@ -36,15 +36,15 @@ export default async function Hero() {
   const locale = await getCurrentLocale();
 
   return (
-    <div className="w-full">
+    <div className="w-full p-6">
       <div className="mb-16">
-        <h1 className="text-center font-black text-7xl mb-8">
+        <h1 className="text-center font-black text-5xl md:text-7xl mb-8">
           <span className="bg-gradient-to-tl from-amber-600 to-red-600 bg-clip-text text-transparent">
             Optimize
           </span>{" "}
           for General Reaction Conditions
         </h1>
-        <p className="text-center text-3xl">
+        <p className="text-center text-xl md:text-3xl">
           CurryBO allows you to get the{" "}
           <span className="font-black bg-gradient-to-tl from-amber-600 to-red-600 bg-clip-text text-transparent">
             highest precision

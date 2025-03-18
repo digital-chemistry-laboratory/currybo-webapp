@@ -26,6 +26,11 @@ export default async function Nav() {
       isActive: /^\/(en|de)$/.test(pathname),
     },
     {
+      title: t("campaigns"),
+      uri: "/campaigns",
+      isActive: /^\/(en|de)\/campaigns.*$/.test(pathname),
+    },
+    {
       title: t("docs"),
       uri: "/docs",
       isActive: /^\/docs$/.test(pathname),
@@ -49,7 +54,7 @@ export default async function Nav() {
         </div>
 
         {/* Black Bar */}
-        <div className="hidden h-8 w-full bg-black px-6 lg:flex justify-end h-4 items-center w-full relative">
+        <div className="hidden h-8 w-full bg-black px-6 lg:flex justify-end h-4 items-center w-full relative dark:border-b dark:border-neutral-500">
           <LanguageSwitcher />
         </div>
 
@@ -79,10 +84,10 @@ export default async function Nav() {
                 CurryBO
               </span>
             </div>
-            <div className="flex">
-              <ColorSchemeSwitcher />
+            <div className="flex gap-4 items-center">
               <SessionProvider>
                 <I18nProviderClient locale={locale}>
+                  <ColorSchemeSwitcher />
                   <Auth />
                 </I18nProviderClient>
               </SessionProvider>

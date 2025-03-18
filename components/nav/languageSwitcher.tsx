@@ -11,7 +11,11 @@ import Icon from "@/components/icon";
 
 import { useCurrentLocale } from "@/locales/client";
 
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({
+  darkBackground = true,
+}: {
+  darkBackground?: boolean;
+}) {
   const [languageDialogOpen, setLanguageDialogOpen] = useState<boolean>(false);
 
   const locale = useCurrentLocale();
@@ -31,7 +35,9 @@ export default function LanguageSwitcher() {
     <Menu>
       <MenuButton>
         <div>
-          <div className="cursor-pointer flex text-neutral-200 text-sm items-center">
+          <div
+            className={`cursor-pointer flex text-sm items-center ${darkBackground ? "text-neutral-200" : "text-black"}`}
+          >
             <span>{locales[locale] || "en"}</span>
             <Icon
               name={languageDialogOpen ? "expand_less" : "expand_more"}

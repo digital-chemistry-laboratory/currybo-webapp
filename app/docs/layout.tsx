@@ -4,6 +4,8 @@ import { Footer, Layout, Navbar } from "nextra-theme-docs";
 import { getPageMap } from "nextra/page-map";
 import "nextra-theme-docs/style.css";
 
+import "katex/dist/katex.min.css";
+
 export const metadata = {
   // Define your metadata here
   // For more information on metadata API, see: https://nextjs.org/docs/app/building-your-application/optimizing/metadata
@@ -36,10 +38,10 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  console.log(await getPageMap());
   const pageMap = (await getPageMap()).filter(
     (ele) => !("name" in ele && ele.name === "[locale]"),
   );
+
   return (
     <>
       <Layout

@@ -7,9 +7,15 @@ export default {
   password: "Password",
   signIn: "Sign In",
   docs: "Docs",
+  colorScheme: "Color Scheme",
+  system: "System",
+  light: "Light",
+  dark: "Dark",
 
   substrate: "Substrate",
   base: "Base",
   fluoride: "Fluoride",
   yield: "Yield",
+
+  campaigns: "Campaigns",
 } as const;
