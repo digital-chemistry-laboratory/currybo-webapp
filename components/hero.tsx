@@ -45,13 +45,13 @@ export default async function Hero() {
           for General Reaction Conditions
         </h1>
         <p className="text-center text-xl md:text-3xl">
-          CurryBO allows you to get the{" "}
+          CurryBO enables you to get the{" "}
           <span className="font-black bg-gradient-to-tl from-amber-600 to-red-600 bg-clip-text text-transparent">
-            highest precision
+            most general conditions
           </span>{" "}
           with the{" "}
           <span className="font-black bg-gradient-to-tl from-amber-600 to-red-600 bg-clip-text text-transparent">
-            least experiments
+            fewest experiments
           </span>
         </p>
       </div>
@@ -60,8 +60,8 @@ export default async function Hero() {
       </I18nProviderClient>
       <div className="text-center text-2xl italic p-8 border-l-4 border border-amber-600 mt-4 bg-amber-50/30 rounded-lg backdrop-blur-sm max-w-[1200px] mx-auto w-full">
         <p>
-          What catalyst do I have to pick in order to get the best average
-          enantioselectivity?
+          What base and fluoride do I have to pick to get the highest average
+          yield for my substrates?
         </p>
       </div>
     </div>
