@@ -1,0 +1,23 @@
+---
+title: Aggregation
+asIndexPage: true
+---
+
+import { Steps, ImageZoom } from "nextra/components";
+import MethodCards from "@/components/docs/methodCards";
+
+# Aggregation
+
+_Aggregation_ describes the process of calculating one generality value over many substrates at a given set of conditions.
+
+<figure className="flex justify-center flex-wrap">
+  <div className="basis-full lg:basis-1/2 flex justify-end">
+    <ImageZoom src="/images/docs/aggregation/aggregation.svg" />
+  </div>
+  <div className="basis-full lg:basis-1/2">
+    <ImageZoom src="/images/docs/aggregation/aggregation_gen.svg" />
+  </div>
+  <figcaption>Left: Condition function of many substrates. Right: Averaging over all the values for each substrate, we get a generality function.</figcaption>
+</figure>
+
+<MethodCards path="/docs/currybo/aggregation" />

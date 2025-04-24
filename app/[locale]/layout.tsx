@@ -8,7 +8,7 @@ export default function RootLayout({
   return (
     <>
       <Nav />
-      <main className="w-full min-h-[calc(100vh-134px)] h-full flex flex-col">
+      <main className="relative w-full min-h-[calc(100vh-134px)] h-full flex flex-col duration-250">
         {children}
       </main>
     </>

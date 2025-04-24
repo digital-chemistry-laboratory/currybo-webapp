@@ -40,7 +40,7 @@ export default function Auth() {
               <button className="cursor-pointer flex text-sm items-center gap-2">
                 <Icon name="account_circle" className="text-md" size="14pt" />
                 <span className="hidden lg:block">
-                  {session.user?.name ?? ""}
+                  {`${session.user?.firstName[0] ?? ""}. ${session.user?.lastName ?? ""}`}
                 </span>
                 <Icon
                   name="expand_more"

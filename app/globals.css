@@ -4,6 +4,10 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+button {
+  @apply cursor-pointer;
+}
+
 .nextra-mobile-nav {
   @apply bg-white dark:bg-neutral-800;
 }

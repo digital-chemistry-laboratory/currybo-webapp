@@ -52,7 +52,7 @@ export default function ColorSchemeSwitcher() {
   useEffect(() => {
     const [resolvedCs, cs] = getColorScheme();
     applyColorScheme(resolvedCs);
-    setCurrent(cs);
+    setCurrent(resolvedCs);
   }, []);
 
   const data = [

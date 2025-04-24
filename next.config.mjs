@@ -4,4 +4,8 @@ const withNextra = nextra({
   latex: true,
 });
 
-export default withNextra({});
+export default withNextra({
+  experimental: {
+    nodeMiddleware: true,
+  },
+});

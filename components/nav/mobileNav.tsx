@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import Link from "next/link";
 
@@ -16,6 +16,13 @@ interface NavItem {
 export default function MobileNav({ navItems }: { navItems: NavItem[] }) {
   const [open, setOpen] = useState<boolean>(false);
 
+  useEffect(() => {
+    const main = document.querySelector("main");
+
+    if (open) main?.classList.add("hidden");
+    else main?.classList.remove("hidden");
+  }, [open]);
+
   return (
     <div className="px-6 pb-4 lg:hidden border-b border-stone-300 dark:border-stone-600">
       <div className="flex">
@@ -28,8 +35,8 @@ export default function MobileNav({ navItems }: { navItems: NavItem[] }) {
         <span className="ml-4">CurryBO</span>
       </div>
 
-      <div
-        className={`top-[111px] z-40 flex min-h-[calc(100vh-111px)] w-screen flex-col justify-between border-x-0 border-y border-solid border-stone-300 bg-white px-6 py-8 shadow-md dark:border-stone-600 z-40 dark:bg-[#242424] fixed duration-250 ${open ? "left-0" : "-left-[100vw]"}`}
+      <aside
+        className={`top-[111px] z-40 flex min-h-[calc(100vh-111px)] h-content w-screen flex-col justify-between border-x-0 border-y border-solid border-stone-300 bg-white px-6 py-8 shadow-md dark:border-stone-600 z-40 dark:bg-[#242424] absolute duration-250 ${open ? "left-0" : "-left-[100vw]"}`}
       >
         <div>
           {navItems.map((item) => (
@@ -45,7 +52,7 @@ export default function MobileNav({ navItems }: { navItems: NavItem[] }) {
         <div className="mt-[80px]">
           <LanguageSwitcher darkBackground={false} />
         </div>
-      </div>
+      </aside>
     </div>
   );
 }

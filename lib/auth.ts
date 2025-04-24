@@ -6,12 +6,19 @@ import { Client } from "ldapts";
 
 import type { Provider } from "next-auth/providers";
 
+import prisma from "@/lib/prisma";
+
+import type { Session, User } from "next-auth";
+import type { JWT } from "next-auth/jwt";
+
+type EnhancedJWT = JWT & { user?: User | undefined };
+
 declare module "next-auth" {
   /**
    * Returned by `auth`, `useSession`, `getSession` and received as a prop on the `SessionProvider` React Context
    */
   interface User {
-    username: string;
+    email: string;
     firstName: string;
     lastName: string;
   }
@@ -22,7 +29,19 @@ const client = new Client({
 });
 
 const providers: Provider[] = [
-  Google,
+  Google({
+    clientId: process.env.AUTH_GOOGLE_ID,
+    clientSecret: process.env.AUTH_GOOGLE_SECRET,
+    profile: (_profile) => {
+      return {
+        id: _profile.sub,
+        firstName: _profile.given_name,
+        lastName: _profile.family_name,
+        name: _profile.name,
+        email: _profile.email,
+      };
+    },
+  }),
   Credentials({
     credentials: {
       username: { label: "Username", type: "text" },
@@ -75,4 +94,37 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     signIn: "/login",
   },
   providers,
+  callbacks: {
+    signIn: async ({ user }) => {
+      // we use this callback in order to make sure this user exists in the database
+      const existingUser = await prisma.user.findUnique({
+        where: {
+          email: user.email,
+        },
+      });
+
+      if (!existingUser) {
+        await prisma.user.create({
+          data: {
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+          },
+        });
+      }
+
+      return true;
+    },
+    jwt: ({ token, user }) => {
+      if (user)
+        return {
+          ...token,
+          user: user,
+        };
+      return token;
+    },
+    session: ({ session, token }: { session: Session; token: EnhancedJWT }) => {
+      return { ...session, user: token.user };
+    },
+  },
 });

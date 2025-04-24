@@ -1,0 +1,302 @@
+#
+# This file defines the mapping between python CLI and JavaScript UI
+#
+
+#
+# Spec:
+# - arg: (py) CLI argument name
+# - name: (js) field name
+# - help: (py) mapped to argparse help message description, (js) field description
+# - type: (py) mapped to argparse type
+# - choices: (py) mapped to argparse choices, (js) <Select> options
+# - comp: (js) UI component type; [select, input, fileUpload]
+# - action: (py) mapped to argparse action
+# - default: (py) mapped to argparse default, (js) default value
+# - omit_web: (js) ignore in UI
+# - omit_core: (py) ignore in python
+# - omit_bm: (py) ignore in benchmark
+# - keys: (py) keys to accept for keyval type arguments, (js) keys to accept for keyval type arguments
+# - docs: (js) path to docs page
+#
+
+name = "currybo"
+desc = "Find general parameters in synthesis using Bayesian Optimization"
+
+#
+# IO
+#
+
+[dataset]
+arg = "--dataset"
+name = "Dataset"
+help = "Dataset set name"
+type = "str"
+choices = ["Denmark", "DenmarkMOBO", "Cernak", "Borylation", "Deoxyfluorination", "Doyle"]
+comp = "select"
+omit_core = true
+omit_web = true
+
+[data]
+arg = "--data"
+name = "Data"
+help = "Input data .csv file"
+type = "str"
+comp = "fileUpload"
+
+[options]
+arg = "--options"
+name = "Options"
+help = "Options for w and x columns"
+type = "str"
+comp = "fileUpload"
+
+[not-enhanced]
+arg = "--not-enhanced"
+name = "Not Enhanced"
+help = "Do not use enhanced data set. Defaults to False."
+action = "store_true"
+default = false
+omit_web = true
+omit_core = true
+
+[input]
+arg = "--input"
+name = "Input"
+help = "Input columns of data set, as keyval. Specify [name, type (smiles, scalar)]" 
+default = []
+nargs = "+"
+comp = "keyval"
+keys = ["name", "type"]
+
+[output]
+arg = "--output"
+name = "Output"
+help = "Output columns of data set. Specify [name, type (smiles, scalar), proxy_model?]"
+default = []
+nargs = "+"
+comp = "keyval"
+keys = ["name", "type", "proxy_model"]
+
+[w-columns]
+arg = "--w-columns"
+name = "W columns"
+help = "Data columns that should be evaulated for generality"
+default = []
+nargs = "+"
+comp = "keyval"
+keys = ["name", "type"]
+
+[objectives]
+arg = "--objectives"
+name = "Objectives"
+help = "Objectives for optimization. Specify [name, threshold, bounds, maximize]"
+defalut = []
+nargs = "+"
+comp = "keyval"
+keys = ["name", "threshold", "bounds", "maximize"]
+
+[seed]
+arg = "--seed"
+name = "Seed"
+help = "Seed for RNG"
+default = 1
+comp = "numberInput"
+omit_web = true
+omit_bm = true
+
+
+#
+# COMPUTATION
+#
+
+[budget]
+arg = "--budget"
+name = "Budget"
+type = "int"
+help = "Number of iterations for a single BO campaign"
+default = 1
+comp = "numberInput"
+omit_web = true
+omit_core = true
+
+[jobs]
+arg = "--jobs"
+name = "Jobs"
+type = "int"
+help = "Number of parallel campaign runs."
+default = 1
+comp = "numberInput"
+omit_web = true
+omit_core = true
+
+[workers]
+arg = "--workers"
+name = "Workers"
+type = "int"
+help = "Number of cores to run jobs on."
+default = 1
+comp = "numberInput"
+omit_web = true
+omit_core = true
+
+[samples]
+arg = "--samples"
+name = "Samples"
+type = "int"
+help = "Number of samples for dataset split"
+nargs = "+"
+comp = "list<numberInput>"
+omit_web = true
+omit_core = true
+
+
+#
+# BO STRATEGY
+#
+
+[surrogate]
+arg = "--surrogate"
+name = "Surrogate"
+type = "str"
+help = "Surrogate Model Type, defaults to `SimpleGP`"
+default = "SimpleGP"
+choices = ["SimpleGP", "AdditiveStructureGP"]
+comp = "select"
+
+[kernel]
+arg = "--kernel"
+name = "Kernel"
+type = "str"
+default = "TanimotoKernel"
+help = "Covariance Kernel for the Surrogate Model"
+choices = ["TanimotoKernel"]
+comp = "select"
+
+[likelihood]
+arg = "--likelihood"
+name = "Likelihood"
+type = "str"
+help = "Likelihood"
+default = "GaussianLikelihood"
+choices = ["GaussianLikelihood"]
+comp = "select"
+
+[x-utility]
+arg = "--x-utility"
+name = "X Utility"
+type = "str"
+help = "Utility function Type for x. Defaults to QuantileUtility"
+default = "QuantileUtility"
+choices = ["Random", "SimpleRegret", "UncertaintyUtility", "QuantileUtility", "QuantitativeImprovement", "QualitativeImprovement"]
+comp = "select"
+
+[w-utility]
+arg = "--w-utility"
+name = "W Utility"
+type = "str"
+help = "Utility function Type for w. Defaults to UncertaintyUtility"
+default = "UncertaintyUtility"
+choices = ["Random", "SimpleRegret", "UncertaintyUtility", "QuantileUtility", "QuantitativeImprovement", "QualitativeImprovement"]
+comp = "select"
+
+[utility]
+arg = "--utility"
+name = "Utility"
+type = "str"
+help = "Utility function for Joint Acquisitions"
+default = "QuantileUtility"
+choices = ["Random", "SimpleRegret", "UncertaintyUtility", "QuantileUtility", "QuantitativeImprovement", "QualitativeImprovement"]
+comp = "select"
+
+[acquisition]
+arg = "--acquisition"
+name = "Acquisition Strategy"
+type = "str"
+help = "Acquisition Strategy, defaults to `SequentialAcquisition`"
+default = "SequentialAcquisition"
+choices = ["SequentialAcquisition", "SequentialLookaheadAcquisition", "JointLookaheadAcquisition"]
+comp = "select"
+
+[aggregation]
+arg = "--aggregation"
+name = "Aggregation Function"
+type = "str"
+help = "Aggregation Function, defaults to `Mean`"
+default = "Mean"
+choices = ["Mean", "Sigmoid", "MSE", "Min"]
+comp = "select"
+
+[x-utility-kwargs]
+arg = "--x-utility-kwargs"
+name = "X Utility Kwargs"
+type = "str"
+help = "Arguments to pass to the x utility, as a keyval string"
+default = ""
+comp = "keyval"
+
+[w-utility-kwargs]
+arg = "--w-utility-kwargs"
+name = "W Utility Kwargs"
+type = "str"
+help = "Arguments to pass to the w utility, as a keyval string"
+default = ""
+comp = "keyval"
+
+[utility-kwargs]
+arg = "--utility-kwargs"
+name = "Utility Kwargs"
+type = "str"
+help = "Arguments to pass to the utility, as a keyval string"
+default = ""
+comp = "keyval"
+
+
+#
+# BATCHED BO
+#
+
+[batch-size]
+arg = "--batch-size"
+name = "Batch Size"
+type = "int"
+help = "Batch Size, defaults to 1"
+default = 1
+comp = "numberInput"
+
+[batch-strategy]
+arg = "--batch-strategy"
+name = "Batch Strategy"
+type = "str"
+help = "Batch Strategy, defaults to QSequentialAcquisition"
+default = "QSequentialAcquisition"
+choices = ["QSequentialAcquisition", "QProbabilityOfOptimality"]
+comp = "select"
+
+[qpo-num-samples]
+arg = "--qpo-num-samples"
+name = "qPO Num Samples"
+type = "int"
+default = 10
+help = "Nuber of samples for qPO"
+comp = "numberInput"
+
+
+#
+# UTILS
+#
+
+[verbose]
+arg = "--verbose"
+name = "Verbose"
+help = "Verbose Output"
+action = "store_true"
+default = false
+omit_web = true
+
+[json]
+arg = "--json"
+name = "JSON"
+help = "Print Output in Machine-Readable JSON format"
+action = "store_true"
+default = false
+omit_web = true

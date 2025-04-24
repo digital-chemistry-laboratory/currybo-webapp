@@ -4,6 +4,8 @@ import type { NextRequest } from "next/server";
 import { match } from "@formatjs/intl-localematcher";
 import Negotiator from "negotiator";
 
+import { auth } from "@/lib/auth";
+
 const LOCALE_HEADER = "X-Next-Locale";
 const locales = ["en", "de"];
 
@@ -27,7 +29,9 @@ function getLocale(request: NextRequest, current: string) {
   return lang;
 }
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
+  const session = await auth();
+
   const headers = new Headers(request.headers);
   const current = headers.get("next-url") || "";
 
@@ -54,6 +58,11 @@ export function middleware(request: NextRequest) {
 
   headers.set(LOCALE_HEADER, locale);
 
+  if (pathname.includes("campaigns") && !session) {
+    const url = new URL(`/${locale}/login`, request.url);
+    return Response.redirect(url);
+  }
+
   if (!pathnameHasLocale) {
     request.nextUrl.pathname = `/${locale}${pathname}`;
     return Response.redirect(request.nextUrl);
@@ -63,5 +72,8 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|static|images|.*\\..*|_next|favicon.ico|robots.txt).*)"],
+  matcher: [
+    "/((?!api|static|images|.*\\..*|_next|favicon.ico|robots.txt|serviceWorker).*)",
+  ],
+  runtime: "nodejs",
 };
