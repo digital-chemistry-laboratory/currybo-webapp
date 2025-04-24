@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 
 import { useTRPC } from "@/trpc/client";
-import { useQuery, useMutation, QueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 
 import {
   IconLoader2,
@@ -28,8 +28,6 @@ export default function CampaignNavigation() {
   const trpc = useTRPC();
   const { data: campaigns, refetch } = useQuery(trpc.campaigns.queryOptions());
   const campaignDeleter = useMutation(trpc.deleteCampaign.mutationOptions());
-
-  console.log(campaigns);
 
   const currentCampaign = campaigns
     ? campaigns.filter((c) => c.id === Number(campaignId))[0]
