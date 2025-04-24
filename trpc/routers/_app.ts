@@ -16,15 +16,14 @@ import type { DataType } from "@/types/types";
 import { authorizeLoggedIn, authorizeCampaign } from "@/auth/auth";
 
 export const appRouter = createTRPCRouter({
-  campaigns: baseProcedure.query(async ({ ctx }) => {
+  getCampaigns: baseProcedure.query(async ({ ctx }) => {
     authorizeLoggedIn(ctx.session);
 
-    const c = await prisma.campaign.findMany({
+    return await prisma.campaign.findMany({
       where: {
         email: ctx.session?.user?.email || "",
       },
     });
-    return c;
   }),
   getCampaign: baseProcedure
     .input(

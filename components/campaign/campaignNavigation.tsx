@@ -19,6 +19,8 @@ import CampaignDialog from "@/components/campaign/campaignDialog";
 
 import { useI18n } from "@/locales/client";
 
+import type { Campaign } from "@/types/types";
+
 export default function CampaignNavigation() {
   const [toggle, setToggle] = useState<boolean>(false);
 
@@ -26,10 +28,10 @@ export default function CampaignNavigation() {
   const { id: campaignId } = useParams();
 
   const trpc = useTRPC();
-  const { data: campaigns, refetch } = useQuery(trpc.campaigns.queryOptions());
+  const { data: campaigns, refetch } = useQuery(trpc.getCampaigns.queryOptions());
   const campaignDeleter = useMutation(trpc.deleteCampaign.mutationOptions());
 
-  const currentCampaign = campaigns
+  const currentCampaign = campaigns !== undefined
     ? campaigns.filter((c) => c.id === Number(campaignId))[0]
     : null;
 
