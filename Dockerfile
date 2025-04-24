@@ -7,7 +7,7 @@ WORKDIR /currybo
 
 COPY package.json .
 COPY package-lock.json .
-RUN npm install --fetch-timeout=600000
+RUN npm install --legacy-peer-deps --fetch-timeout=600000
 
 COPY . .
 RUN npm run build
