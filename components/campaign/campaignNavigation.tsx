@@ -31,9 +31,7 @@ export default function CampaignNavigation() {
   const { data: campaigns, refetch } = useQuery(trpc.getCampaigns.queryOptions());
   const campaignDeleter = useMutation(trpc.deleteCampaign.mutationOptions());
 
-  const currentCampaign = campaigns !== undefined
-    ? campaigns.filter((c) => c.id === Number(campaignId))[0]
-    : null;
+  const currentCampaign = campaigns?.find((c) => c.id === Number(campaignId)) ?? null;
 
   const deleteCampaign = (id: number) => {
     campaignDeleter.mutate(
