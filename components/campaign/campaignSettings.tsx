@@ -1,8 +1,6 @@
 "use client";
 
-import {
-  IconSettings,
-} from "@tabler/icons-react";
+import { IconSettings } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -30,15 +28,20 @@ export default function CampaignSettings({
     <Dialog>
       <DialogTrigger asChild={true}>
         <button className="group">
-          <IconSettings className="text-neutral-400 group-hover:text-black group-hover:rotate-180 transform duration-250" size={32} />
+          <IconSettings
+            className="text-neutral-400 group-hover:text-black group-hover:rotate-180 transform duration-250"
+            size={32}
+          />
         </button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("campaignSettings")}</DialogTitle>
-          <DialogDescription>{t("campaignSettingsDescription")}</DialogDescription>
+          <DialogDescription>
+            {t("campaignSettingsDescription")}
+          </DialogDescription>
         </DialogHeader>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -23,8 +23,23 @@ import type { CampaignWithColumns } from "@/types/types";
 import type { CurryboInterface } from "@/types/currybo-interface";
 import { getKeys } from "@/utils/helpers";
 
-export type ReducedCurryboInterface = Omit<CurryboInterface, "name" | "desc" | "input" | "objectives" | "w-columns" | "dataset" | "data" | "options" | "output" | "verbose" | "json">;
-export type ReducedCurryboInterfaceKeys = { [key in keyof ReducedCurryboInterface]: string | number };
+export type ReducedCurryboInterface = Omit<
+  CurryboInterface,
+  | "name"
+  | "desc"
+  | "input"
+  | "objectives"
+  | "w-columns"
+  | "dataset"
+  | "data"
+  | "options"
+  | "output"
+  | "verbose"
+  | "json"
+>;
+export type ReducedCurryboInterfaceKeys = {
+  [key in keyof ReducedCurryboInterface]: string | number;
+};
 
 export default function ParametersManager({
   campaign,
@@ -62,7 +77,6 @@ export default function ParametersManager({
       const k = val as keyof ReducedCurryboInterface;
       return { ...acc, [val]: tmp[k] };
     }, {}) as ReducedCurryboInterface;
-
 
   const initialObj = getKeys(reducedInterface).reduce(
     (acc, val) => ({ ...acc, [val]: reducedInterface[val].default ?? {} }),
@@ -108,7 +122,7 @@ export default function ParametersManager({
                 onChange={(val: string | number) => onChange(key, val)}
                 comp={
                   "comp" in reducedInterface[key]
-                    ? reducedInterface[key].comp as string
+                    ? (reducedInterface[key].comp as string)
                     : "number"
                 }
                 placeholder={reducedInterface[key].name}
@@ -135,7 +149,7 @@ export default function ParametersManager({
                     onChange={(val: string | number) => onChange(key, val)}
                     comp={
                       "comp" in reducedInterface[key]
-                        ? reducedInterface[key].comp as string
+                        ? (reducedInterface[key].comp as string)
                         : "number"
                     }
                     key={key}

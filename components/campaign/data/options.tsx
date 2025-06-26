@@ -95,7 +95,10 @@ export default function Options({
   return (
     <Dialog open={open} onOpenChange={() => setOpen(!open)}>
       <DialogTrigger asChild={true}>
-        <button className="w-48 h-48 flex flex-col gap-2 items-center justify-center bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-md p-4 disabled:text-neutral-400" disabled={columns.length === 0}>
+        <button
+          className="w-48 h-48 flex flex-col gap-2 items-center justify-center bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-md p-4 disabled:text-neutral-400"
+          disabled={columns.length === 0}
+        >
           <IconList size={28} />
           {t("defineOptions")}
         </button>
@@ -109,12 +112,8 @@ export default function Options({
         <form onSubmit={addOptions} className="w-full max-w-full">
           <Tabs defaultValue="manual">
             <TabsList>
-              <TabsTrigger value="manual">
-                {t('manual')}
-              </TabsTrigger>
-              <TabsTrigger value="csvImport">
-                {t('csvImport')}
-              </TabsTrigger>
+              <TabsTrigger value="manual">{t("manual")}</TabsTrigger>
+              <TabsTrigger value="csvImport">{t("csvImport")}</TabsTrigger>
             </TabsList>
             <TabsContent value="manual">
               <Tabs defaultValue={String(columns[0]?.id || "")}>
@@ -177,17 +176,19 @@ export default function Options({
             </TableBody>
           </Table>
         </div>*/}
-        <div className={`w-full overflow-hidden flex gap-4 max-h-96 overflow-y-auto flex-col lg:flex-row`}>
-          {columns.map(c => (
+        <div
+          className={`w-full overflow-hidden flex gap-4 max-h-96 overflow-y-auto flex-col lg:flex-row`}
+        >
+          {columns.map((c) => (
             <div key={c.id} className="flex-1 overflow-x-auto">
               <h3 className="font-semibold mb-2">{c.name}</h3>
 
               <ul className="text-sm font-mono whitespace-nowrap">
-                {campaign.options.filter(o => o.columnId === c.id)[0].values.map((v, i) => (
-                  <li key={i}>
-                    {v} 
-                  </li>
-                ))}
+                {campaign.options
+                  .filter((o) => o.columnId === c.id)[0]
+                  .values.map((v, i) => (
+                    <li key={i}>{v}</li>
+                  ))}
               </ul>
             </div>
           ))}

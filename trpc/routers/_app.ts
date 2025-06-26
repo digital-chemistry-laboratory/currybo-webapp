@@ -23,7 +23,7 @@ export const columnTypes = ["SUBSTRATE", "CONDITION", "OUTPUT"] as const;
 const getCurryboInterface = async () => {
   const curryboInterface = fs.readFileSync("currybo/interface.toml", "utf8");
   return toml.parse(curryboInterface);
-}
+};
 
 export const appRouter = createTRPCRouter({
   getCampaigns: baseProcedure.query(async ({ ctx }) => {
@@ -146,14 +146,16 @@ export const appRouter = createTRPCRouter({
 
       authorizeCampaign(campaign, ctx.session);
 
-      if(!columnTypes.includes(columnType)) throw new TRPCError({
-        code: "BAD_REQUEST",
-        message: "This column type is invalid"
-      });
-      if(!dataTypes.includes(dataType)) throw new TRPCError({
-        code: "BAD_REQUEST",
-        message: "This data type is invalid"
-      });
+      if (!columnTypes.includes(columnType))
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "This column type is invalid",
+        });
+      if (!dataTypes.includes(dataType))
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "This data type is invalid",
+        });
 
       await prisma.column.create({
         data: {
@@ -331,9 +333,13 @@ export const appRouter = createTRPCRouter({
           const schema = await getCurryboInterface();
           const objectives = schema.objectives;
 
-          return val.every(ele => Object.keys(objectives.keys).includes(ele.option) && typeof ele.value === objectives.keys[ele.option]);
+          return val.every(
+            (ele) =>
+              Object.keys(objectives.keys).includes(ele.option) &&
+              typeof ele.value === objectives.keys[ele.option],
+          );
         }),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       const { columnId, options } = input;
@@ -343,8 +349,8 @@ export const appRouter = createTRPCRouter({
           id: columnId,
         },
         include: {
-          campaign: true
-        }
+          campaign: true,
+        },
       });
 
       if (!column)
@@ -360,19 +366,16 @@ export const appRouter = createTRPCRouter({
         params: options,
       };
 
-      const optionKeys = options.map(
-        o => o.option
-      );
+      const optionKeys = options.map((o) => o.option);
 
-      if(optionKeys.length !== (new Set(optionKeys)).size) throw new TRPCError({
-        code: "BAD_REQUEST",
-        message: "You cannot define an objective twice for the same parameter"
-      });
+      if (optionKeys.length !== new Set(optionKeys).size)
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "You cannot define an objective twice for the same parameter",
+        });
 
-      const objectives = [
-        ...column.campaign.objectives,
-        objective,
-      ];
+      const objectives = [...column.campaign.objectives, objective];
 
       await prisma.campaign.update({
         where: {
@@ -380,19 +383,19 @@ export const appRouter = createTRPCRouter({
         },
         data: {
           objectives,
-        }
+        },
       });
 
       return {
-        status: "OK"
-      }
+        status: "OK",
+      };
     }),
   deleteObjective: baseProcedure
     .input(
       z.object({
         columnId: z.number().gt(0).int(),
         optionIndex: z.number().gte(0).int(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       const { columnId, optionIndex } = input;
@@ -402,8 +405,8 @@ export const appRouter = createTRPCRouter({
           id: columnId,
         },
         include: {
-          campaign: true
-        }
+          campaign: true,
+        },
       });
 
       if (!column)
@@ -414,7 +417,9 @@ export const appRouter = createTRPCRouter({
 
       authorizeCampaign(column.campaign, ctx.session);
 
-      const objectives = column.campaign.objectives.filter((_, i) => i !== optionIndex);
+      const objectives = column.campaign.objectives.filter(
+        (_, i) => i !== optionIndex,
+      );
 
       await prisma.campaign.update({
         where: {
@@ -422,11 +427,11 @@ export const appRouter = createTRPCRouter({
         },
         data: {
           objectives,
-        }
-      })
+        },
+      });
 
       return {
-        status: "OK"
+        status: "OK",
       };
     }),
   runBO: baseProcedure
@@ -434,7 +439,7 @@ export const appRouter = createTRPCRouter({
       z.object({
         campaignId: z.number().gt(0).int(),
         params: z.any(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       const { campaignId, params } = input;
@@ -443,11 +448,11 @@ export const appRouter = createTRPCRouter({
 
       const campaign = await prisma.campaign.findUnique({
         where: {
-          id: campaignId
+          id: campaignId,
         },
         include: {
-          columns: true
-        }
+          columns: true,
+        },
       });
 
       if (campaign === null)
@@ -458,16 +463,14 @@ export const appRouter = createTRPCRouter({
 
       authorizeCampaign(campaign, ctx.session);
 
-      const csv = `${campaign.columns.map(c => c.name).join(",")}
+      const csv = `${campaign.columns.map((c) => c.name).join(",")}
 
       `;
 
       const command = getCommand(config, params, campaign);
 
-
-
       return {
-        status: "OK"
+        status: "OK",
       };
     }),
 });

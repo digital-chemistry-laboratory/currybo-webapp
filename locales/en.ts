@@ -63,9 +63,11 @@ export default {
   upper_bound: "Upper Bound",
   threshold: "Threshold",
   stagingChanges: "Staging objective configuration for parameter {column}",
-  submitOrDelete: "Please submit or delete all options here in order to change the parameter",
+  submitOrDelete:
+    "Please submit or delete all options here in order to change the parameter",
   defineObjectives: "Define Objectives",
-  defineObjectivesDescription: "Objectives specify what CurryBO should optimize for. Objectives are applied in the order you define them in.",
+  defineObjectivesDescription:
+    "Objectives specify what CurryBO should optimize for. Objectives are applied in the order you define them in.",
   option: "Option",
   key: "Key",
   value: "Value",

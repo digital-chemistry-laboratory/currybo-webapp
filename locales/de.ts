@@ -63,9 +63,11 @@ export default {
   upper_bound: "Obere Schranke",
   threshold: "Schwellenwert",
   stagingChanges: "Auszuführende Objektiv-Konfiguration für Parameter {column}",
-  submitOrDelete: "Bitte speichere oder lösche die Optionen hier, um den Parameter zu ändern",
+  submitOrDelete:
+    "Bitte speichere oder lösche die Optionen hier, um den Parameter zu ändern",
   defineObjectives: "Objektive definieren",
-  defineObjectivesDescription: "Objektive definieren, nach was CurryBO optimieren soll. Objektive werden in der von dir festgelegten Reihenfolge angewandt.",
+  defineObjectivesDescription:
+    "Objektive definieren, nach was CurryBO optimieren soll. Objektive werden in der von dir festgelegten Reihenfolge angewandt.",
   option: "Option",
   key: "Name",
   value: "Wert",

@@ -7,7 +7,5 @@ export default function CurryboSwitch({
   value: boolean;
   onChange(v: boolean): void;
 }) {
-  return (
-    <Switch checked={value} onCheckedChange={onChange} />
-  );
+  return <Switch checked={value} onCheckedChange={onChange} />;
 }

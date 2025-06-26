@@ -22,7 +22,11 @@ export default function DataManager({
       <Columns campaign={campaign} refetch={refetch} />
       <Options campaign={campaign} refetch={refetch} />
       <Measurements campaign={campaign} refetch={refetch} />
-      <Objectives campaign={campaign} refetch={refetch} curryboInterface={curryboInterface} />
+      <Objectives
+        campaign={campaign}
+        refetch={refetch}
+        curryboInterface={curryboInterface}
+      />
     </div>
   );
 }

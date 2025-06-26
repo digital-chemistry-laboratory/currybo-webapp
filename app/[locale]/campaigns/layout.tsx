@@ -16,9 +16,7 @@ export default async function CampaignLayout({
   return (
     <>
       <I18nProviderClient locale={locale || "en"}>
-        <TRPCReactProvider>
-          {children}
-        </TRPCReactProvider>
+        <TRPCReactProvider>{children}</TRPCReactProvider>
       </I18nProviderClient>
     </>
   );

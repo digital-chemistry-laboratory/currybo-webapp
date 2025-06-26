@@ -47,7 +47,12 @@ export default function CampaignDialog({ refetch }: { refetch(): void }) {
     <Dialog open={open} onOpenChange={() => setOpen(!open)}>
       <DialogTrigger asChild>
         <button className="flex flex-col gap-2 items-center group">
-          <IconCircleDashedPlus name="add" stroke={2} size={32} className="w-16 h-16 group-hover:rotate-90 transition-transform duration-250 text-black"/>
+          <IconCircleDashedPlus
+            name="add"
+            stroke={2}
+            size={32}
+            className="w-16 h-16 group-hover:rotate-90 transition-transform duration-250 text-black"
+          />
           {t("createCampaign")}
         </button>
       </DialogTrigger>

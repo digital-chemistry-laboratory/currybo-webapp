@@ -56,7 +56,7 @@ export interface Result {
     [key: string]: {
       mean: number;
       stdev: number;
-    }
+    };
   };
 }
 

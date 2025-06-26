@@ -27,9 +27,7 @@ export default function Campaign({
   const { data: campaign, refetch } = useQuery(
     trpc.getCampaign.queryOptions({ id: Number(id) }),
   );
-  const { data: curryboInterface } = useQuery(
-    trpc.getInterface.queryOptions(),
-  );
+  const { data: curryboInterface } = useQuery(trpc.getInterface.queryOptions());
 
   if (!campaign) return <></>;
 
@@ -41,10 +39,22 @@ export default function Campaign({
       </div>
 
       <div className="mt-16 mx-auto">
-        {curryboInterface && (<DataManager campaign={campaign} refetch={refetch} curryboInterface={curryboInterface} />)}
+        {curryboInterface && (
+          <DataManager
+            campaign={campaign}
+            refetch={refetch}
+            curryboInterface={curryboInterface}
+          />
+        )}
       </div>
       <div>
-        {curryboInterface && (<ParametersManager campaign={campaign} refetch={refetch} curryboInterface={curryboInterface} />)}
+        {curryboInterface && (
+          <ParametersManager
+            campaign={campaign}
+            refetch={refetch}
+            curryboInterface={curryboInterface}
+          />
+        )}
       </div>
     </div>
   );
