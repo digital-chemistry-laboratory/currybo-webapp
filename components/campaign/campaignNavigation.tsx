@@ -31,7 +31,7 @@ export default function CampaignNavigation() {
   const { data: campaigns, refetch } = useQuery(trpc.getCampaigns.queryOptions());
   const campaignDeleter = useMutation(trpc.deleteCampaign.mutationOptions());
 
-  // const currentCampaign = campaigns?.find((c) => c.id === Number(campaignId)) ?? null;
+  const currentCampaign = campaigns?.find((c) => c.id === Number(campaignId)) ?? null;
 
   const deleteCampaign = (id: number) => {
     campaignDeleter.mutate(
@@ -81,7 +81,7 @@ export default function CampaignNavigation() {
         )}
       </ul>
 
-      {/*currentCampaign && (
+      {currentCampaign && (
         <div className="mt-8">
           <h3 className="font-bold text-xl">{currentCampaign.name}</h3>
 
@@ -97,7 +97,7 @@ export default function CampaignNavigation() {
             </li>
           </ul>
         </div>
-      )*/}
+      )}
 
       <div className="mt-8">
         <CampaignDialog refetch={refetch} />

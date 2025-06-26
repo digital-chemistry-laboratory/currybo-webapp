@@ -87,10 +87,10 @@ export default function Columns({
   return (
     <Dialog open={open} onOpenChange={() => setOpen(!open)}>
       <DialogTrigger asChild={true}>
-        <Button>
-          <IconTable />
+        <button className="w-48 h-48 flex flex-col gap-2 items-center justify-center bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-md p-4">
+          <IconTable size={28} />
           {t("defineColumns")}
-        </Button>
+        </button>
       </DialogTrigger>
       <DialogContent className="max-w-[900px]!">
         <DialogHeader>
@@ -146,6 +146,7 @@ export default function Columns({
               <TableHead className="font-semibold">{t("name")}</TableHead>
               <TableHead className="font-semibold">{t("columnType")}</TableHead>
               <TableHead className="font-semibold">{t("dataType")}</TableHead>
+              <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>

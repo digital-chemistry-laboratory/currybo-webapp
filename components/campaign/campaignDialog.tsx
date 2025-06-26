@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 
-import Icon from "@/components/icon";
+import { IconCircleDashedPlus, IconPlus } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -46,10 +46,10 @@ export default function CampaignDialog({ refetch }: { refetch(): void }) {
   return (
     <Dialog open={open} onOpenChange={() => setOpen(!open)}>
       <DialogTrigger asChild>
-        <Button className="flex gap-2 items-center">
-          <Icon name="add" />
+        <button className="flex flex-col gap-2 items-center group">
+          <IconCircleDashedPlus name="add" stroke={2} size={32} className="w-16 h-16 group-hover:rotate-90 transition-transform duration-250 text-black"/>
           {t("createCampaign")}
-        </Button>
+        </button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -70,7 +70,7 @@ export default function CampaignDialog({ refetch }: { refetch(): void }) {
             />
           </div>
           <Button type="submit" className="w-fit" disabled={!campaignName}>
-            <Icon name="add" />
+            <IconPlus />
             {t("createCampaign")}
           </Button>
         </form>

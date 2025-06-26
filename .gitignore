@@ -42,3 +42,9 @@ next-env.d.ts
 
 # search
 _pagefind/
+
+# server start script
+start-server.sh
+
+# data directory
+/data/

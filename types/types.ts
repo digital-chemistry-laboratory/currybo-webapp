@@ -1,5 +1,7 @@
 import { Prisma, Campaign as PrismaCampaign } from "@prisma/client";
 
+import type { ObjectivesKeys } from "./currybo-interface";
+
 export interface User {
   email: string;
   firstName: string;
@@ -8,17 +10,6 @@ export interface User {
   ownedCampaigns?: Campaign[];
 }
 
-// export interface Campaign {
-//   id: number;
-//   name: string;
-//   createdAt: Date;
-//   owner?: User;
-//   email: string;
-//   users?: UsersOnCampaigns[];
-//   columns: Column[];
-//   options: Options[];
-//   measurements: Options[];
-// }
 export type Campaign = PrismaCampaign;
 export type CampaignWithColumns = Prisma.CampaignGetPayload<{
   include: {
@@ -47,8 +38,32 @@ export interface Options {
   values: string[] | number[];
 }
 
+export interface Objective {
+  columnId: number;
+  params: ObjectiveParams[];
+}
+
+export interface ObjectiveParams {
+  option: keyof ObjectivesKeys;
+  value: string | boolean | number;
+}
+
+export interface Result {
+  point: {
+    [key: string]: string;
+  };
+  value: {
+    [key: string]: {
+      mean: number;
+      stdev: number;
+    }
+  };
+}
+
 declare global {
   namespace PrismaJson {
     type JsonOptions = Options[];
+    type JsonObjectives = Objective[];
+    type Reuslts = Result[];
   }
 }

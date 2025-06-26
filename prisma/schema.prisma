@@ -30,12 +30,16 @@ model Campaign {
   email        String
   users        UsersOnCampaigns[]
   columns      Column[]
+  runs         Run[]
 
   /// [JsonOptions]
   options      Json     @default("[]")
 
   /// [JsonOptions]
   measurements Json     @default("[]")
+
+  /// [JsonObjectives]
+  objectives   Json     @default("[]")
 }
 
 model UsersOnCampaigns {
@@ -54,6 +58,25 @@ model Column {
   columnType ColumnType
   campaign   Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   campaignId Int
+}
+
+model Run {
+  id           Int      @id @default(autoincrement())
+  createdAt    DateTime @default(now())
+  campaign     Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignId   Int
+
+  /// [JsonOptions]
+  options      Json     @default("[]")
+
+  /// [JsonOptions]
+  measurements Json     @default("[]")
+
+  /// [JsonObjectives]
+  objectives   Json     @default("[]")
+
+  /// [Results]
+  results      Json     @default("[]")
 }
 
 enum DataType {

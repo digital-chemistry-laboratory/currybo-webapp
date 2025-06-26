@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 
-import { IconDeviceFloppy, IconTable } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconList } from "@tabler/icons-react";
 
 import { useI18n } from "@/locales/client";
 
@@ -29,6 +29,8 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { useTRPC } from "@/trpc/client";
 import { useMutation } from "@tanstack/react-query";
+
+import CsvImport from "@/components/campaign/data/csvImport";
 
 import type { CampaignWithColumns } from "@/types/types";
 
@@ -93,10 +95,10 @@ export default function Options({
   return (
     <Dialog open={open} onOpenChange={() => setOpen(!open)}>
       <DialogTrigger asChild={true}>
-        <Button disabled={columns.length === 0}>
-          <IconTable />
+        <button className="w-48 h-48 flex flex-col gap-2 items-center justify-center bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-md p-4 disabled:text-neutral-400" disabled={columns.length === 0}>
+          <IconList size={28} />
           {t("defineOptions")}
-        </Button>
+        </button>
       </DialogTrigger>
       <DialogContent className="max-w-[900px]!">
         <DialogHeader>
@@ -104,26 +106,41 @@ export default function Options({
           <DialogDescription>{t("defineOptionsDescription")}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={addOptions}>
-          <Tabs defaultValue={String(columns[0]?.id || "")}>
+        <form onSubmit={addOptions} className="w-full max-w-full">
+          <Tabs defaultValue="manual">
             <TabsList>
-              {columns.map((col) => (
-                <TabsTrigger key={col.id} value={String(col.id)}>
-                  {col.name}
-                </TabsTrigger>
-              ))}
+              <TabsTrigger value="manual">
+                {t('manual')}
+              </TabsTrigger>
+              <TabsTrigger value="csvImport">
+                {t('csvImport')}
+              </TabsTrigger>
             </TabsList>
-            {columns.map((col) => (
-              <TabsContent key={col.id} value={String(col.id)}>
-                <Textarea
-                  value={options[col.id].join("\n")}
-                  onChange={(e) => updateOptions(e.target.value, col.id)}
-                  placeholder={t("optionsPlaceholder")}
-                  rows={10}
-                  className="font-mono"
-                />
-              </TabsContent>
-            ))}
+            <TabsContent value="manual">
+              <Tabs defaultValue={String(columns[0]?.id || "")}>
+                <TabsList>
+                  {columns.map((col) => (
+                    <TabsTrigger key={col.id} value={String(col.id)}>
+                      {col.name}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+                {columns.map((col) => (
+                  <TabsContent key={col.id} value={String(col.id)}>
+                    <Textarea
+                      value={options[col.id]?.join("\n") || ""}
+                      onChange={(e) => updateOptions(e.target.value, col.id)}
+                      placeholder={t("optionsPlaceholder")}
+                      rows={10}
+                      className="font-mono"
+                    />
+                  </TabsContent>
+                ))}
+              </Tabs>
+            </TabsContent>
+            <TabsContent value="csvImport">
+              <CsvImport />
+            </TabsContent>
           </Tabs>
 
           <Button type="submit" className="mt-4">
@@ -132,32 +149,49 @@ export default function Options({
           </Button>
         </form>
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {columns.map((c) => (
-                <TableHead className="font-semibold" key={c.id}>
-                  {c.name}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {Array(longestOptionsArray)
-              .fill(0)
-              .map((_, i) => i)
-              .map((i) => (
-                <TableRow key={i}>
-                  {columns.map((c) => (
-                    <TableCell key={c.id}>
-                      {campaign.options.filter((o) => o.columnId === c.id)[0]
-                        ?.values[i] || ""}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-          </TableBody>
-        </Table>
+        {/*}<div className="w-full overflow-auto shadow-md rounded-md p-4">
+          <Table containerClassName="max-h-96">
+            <TableHeader>
+              <TableRow>
+                {columns.map((c) => (
+                  <TableHead className="font-semibold" key={c.id}>
+                    {c.name}
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {Array(longestOptionsArray)
+                .fill(0)
+                .map((_, i) => i)
+                .map((i) => (
+                  <TableRow key={i}>
+                    {columns.map((c) => (
+                      <TableCell key={c.id}>
+                        {campaign.options.filter((o) => o.columnId === c.id)[0]
+                          ?.values[i] || ""}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+            </TableBody>
+          </Table>
+        </div>*/}
+        <div className={`w-full overflow-hidden flex gap-4 max-h-96 overflow-y-auto flex-col lg:flex-row`}>
+          {columns.map(c => (
+            <div key={c.id} className="flex-1 overflow-x-auto">
+              <h3 className="font-semibold mb-2">{c.name}</h3>
+
+              <ul className="text-sm font-mono whitespace-nowrap">
+                {campaign.options.filter(o => o.columnId === c.id)[0].values.map((v, i) => (
+                  <li key={i}>
+                    {v} 
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </DialogContent>
     </Dialog>
   );

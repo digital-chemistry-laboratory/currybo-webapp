@@ -66,16 +66,20 @@ help = "Input columns of data set, as keyval. Specify [name, type (smiles, scala
 default = []
 nargs = "+"
 comp = "keyval"
-keys = ["name", "type"]
+[input.keys]
+name = "string"
+type = "string"
 
 [output]
 arg = "--output"
 name = "Output"
-help = "Output columns of data set. Specify [name, type (smiles, scalar), proxy_model?]"
+help = "Output columns of data set. Specify [name, type (smiles, scalar)]"
 default = []
 nargs = "+"
 comp = "keyval"
-keys = ["name", "type", "proxy_model"]
+[output.keys]
+name = "string"
+type = "string"
 
 [w-columns]
 arg = "--w-columns"
@@ -84,16 +88,22 @@ help = "Data columns that should be evaulated for generality"
 default = []
 nargs = "+"
 comp = "keyval"
-keys = ["name", "type"]
+[w-columns.keys]
+name = "string"
+type = "string"
 
 [objectives]
 arg = "--objectives"
 name = "Objectives"
-help = "Objectives for optimization. Specify [name, threshold, bounds, maximize]"
+help = "Objectives for optimization. Specify [name, threshold, lower_bound, upper_bound, maximize]"
 defalut = []
 nargs = "+"
 comp = "keyval"
-keys = ["name", "threshold", "bounds", "maximize"]
+[objectives.keys]
+threshold = "number"
+upper_bound = "number"
+lower_bound = "number"
+maximize = "boolean"
 
 [seed]
 arg = "--seed"
@@ -156,12 +166,14 @@ omit_core = true
 
 [surrogate]
 arg = "--surrogate"
-name = "Surrogate"
+name = "Surrogate Model"
 type = "str"
 help = "Surrogate Model Type, defaults to `SimpleGP`"
 default = "SimpleGP"
 choices = ["SimpleGP", "AdditiveStructureGP"]
 comp = "select"
+advanced = true
+docs = "/docs/currybo/surrogate"
 
 [kernel]
 arg = "--kernel"
@@ -171,6 +183,8 @@ default = "TanimotoKernel"
 help = "Covariance Kernel for the Surrogate Model"
 choices = ["TanimotoKernel"]
 comp = "select"
+advanced = true
+docs = "/docs/currybo/kernel"
 
 [likelihood]
 arg = "--likelihood"
@@ -180,6 +194,8 @@ help = "Likelihood"
 default = "GaussianLikelihood"
 choices = ["GaussianLikelihood"]
 comp = "select"
+advanced = true
+docs = "/docs/currybo/likelihood"
 
 [x-utility]
 arg = "--x-utility"
@@ -189,6 +205,8 @@ help = "Utility function Type for x. Defaults to QuantileUtility"
 default = "QuantileUtility"
 choices = ["Random", "SimpleRegret", "UncertaintyUtility", "QuantileUtility", "QuantitativeImprovement", "QualitativeImprovement"]
 comp = "select"
+advanced = true
+docs = "/docs/currybo/acquisition"
 
 [w-utility]
 arg = "--w-utility"
@@ -198,6 +216,8 @@ help = "Utility function Type for w. Defaults to UncertaintyUtility"
 default = "UncertaintyUtility"
 choices = ["Random", "SimpleRegret", "UncertaintyUtility", "QuantileUtility", "QuantitativeImprovement", "QualitativeImprovement"]
 comp = "select"
+advanced = true
+docs = "/docs/currybo/acquisition"
 
 [utility]
 arg = "--utility"
@@ -207,6 +227,8 @@ help = "Utility function for Joint Acquisitions"
 default = "QuantileUtility"
 choices = ["Random", "SimpleRegret", "UncertaintyUtility", "QuantileUtility", "QuantitativeImprovement", "QualitativeImprovement"]
 comp = "select"
+advanced = true
+docs = "/docs/currybo/acquisition"
 
 [acquisition]
 arg = "--acquisition"
@@ -216,6 +238,8 @@ help = "Acquisition Strategy, defaults to `SequentialAcquisition`"
 default = "SequentialAcquisition"
 choices = ["SequentialAcquisition", "SequentialLookaheadAcquisition", "JointLookaheadAcquisition"]
 comp = "select"
+advanced = true
+docs = "/docs/currybo/acquisition"
 
 [aggregation]
 arg = "--aggregation"
@@ -225,6 +249,8 @@ help = "Aggregation Function, defaults to `Mean`"
 default = "Mean"
 choices = ["Mean", "Sigmoid", "MSE", "Min"]
 comp = "select"
+advanced = false
+docs = "/docs/currybo/aggregation"
 
 [x-utility-kwargs]
 arg = "--x-utility-kwargs"
@@ -233,6 +259,7 @@ type = "str"
 help = "Arguments to pass to the x utility, as a keyval string"
 default = ""
 comp = "keyval"
+advanced = true
 
 [w-utility-kwargs]
 arg = "--w-utility-kwargs"
@@ -241,6 +268,7 @@ type = "str"
 help = "Arguments to pass to the w utility, as a keyval string"
 default = ""
 comp = "keyval"
+advanced = true
 
 [utility-kwargs]
 arg = "--utility-kwargs"
@@ -249,6 +277,7 @@ type = "str"
 help = "Arguments to pass to the utility, as a keyval string"
 default = ""
 comp = "keyval"
+advanced = true
 
 
 #
@@ -262,6 +291,8 @@ type = "int"
 help = "Batch Size, defaults to 1"
 default = 1
 comp = "numberInput"
+advanced = false
+docs = "/docs/currybo/acquisition"
 
 [batch-strategy]
 arg = "--batch-strategy"
@@ -271,6 +302,8 @@ help = "Batch Strategy, defaults to QSequentialAcquisition"
 default = "QSequentialAcquisition"
 choices = ["QSequentialAcquisition", "QProbabilityOfOptimality"]
 comp = "select"
+advanced = true
+docs = "/docs/currybo/acquisition"
 
 [qpo-num-samples]
 arg = "--qpo-num-samples"
@@ -279,6 +312,8 @@ type = "int"
 default = 10
 help = "Nuber of samples for qPO"
 comp = "numberInput"
+advanced = true
+docs = "/docs/currybo/acquisition/batching_strategies/QProbabilityOfOptimality"
 
 
 #

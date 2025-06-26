@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 
-import { IconBug, IconDeviceFloppy, IconTable } from "@tabler/icons-react";
+import { IconBug, IconDeviceFloppy, IconFlask } from "@tabler/icons-react";
 
 import { useI18n } from "@/locales/client";
 
@@ -106,10 +106,10 @@ export default function Measurements({
   return (
     <Dialog open={open} onOpenChange={() => setOpen(!open)}>
       <DialogTrigger asChild={true}>
-        <Button disabled={campaign.columns.length === 0}>
-          <IconTable />
+        <button className="w-48 h-48 flex flex-col gap-2 items-center justify-center bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-md p-4 disabled:text-neutral-400" disabled={campaign.columns.length === 0}>
+          <IconFlask size={28} />
           {t("defineMeasurements")}
-        </Button>
+        </button>
       </DialogTrigger>
       <DialogContent className="max-w-[900px]!">
         <DialogHeader>
@@ -131,7 +131,7 @@ export default function Measurements({
             {campaign.columns.map((col) => (
               <TabsContent key={col.id} value={String(col.id)}>
                 <Textarea
-                  value={measurements[col.id].join("\n")}
+                  value={measurements[col.id]?.join("\n") || ""}
                   onChange={(e) => updateMeasurements(e.target.value, col.id)}
                   placeholder={t("measurementsPlaceholder")}
                   rows={10}
