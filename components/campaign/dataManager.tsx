@@ -5,25 +5,25 @@ import Options from "@/components/campaign/data/options";
 import Measurements from "@/components/campaign/data/measurements";
 import Objectives from "@/components/campaign/data/objectives";
 
-import type { CampaignWithColumns } from "@/types/types";
+import type { RunWithColumns } from "@/types/types";
 import type { CurryboInterface } from "@/types/currybo-interface";
 
 export default function DataManager({
-  campaign,
+  run,
   curryboInterface,
   refetch,
 }: {
-  campaign: CampaignWithColumns;
+  run: RunWithColumns;
   curryboInterface: CurryboInterface;
   refetch(): void;
 }) {
   return (
     <div className="flex gap-4 justify-center flex-wrap">
-      <Columns campaign={campaign} refetch={refetch} />
-      <Options campaign={campaign} refetch={refetch} />
-      <Measurements campaign={campaign} refetch={refetch} />
+      <Columns run={run} refetch={refetch} />
+      <Options run={run} refetch={refetch} />
+      <Measurements run={run} refetch={refetch} />
       <Objectives
-        campaign={campaign}
+        run={run}
         refetch={refetch}
         curryboInterface={curryboInterface}
       />

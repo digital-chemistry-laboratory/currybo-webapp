@@ -1,6 +1,15 @@
+import Link from "next/link";
+
 import { useState } from "react";
 
-import { IconCheck, IconCopy, IconPlayerPlay } from "@tabler/icons-react";
+import {
+  IconBug,
+  IconCheck,
+  IconCopy,
+  IconDownload,
+  IconLoader2,
+  IconPlayerPlay,
+} from "@tabler/icons-react";
 
 import GeneralInput from "@/components/campaign/generalInput";
 
@@ -10,16 +19,19 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 import { useI18n } from "@/locales/client";
 
 import { useTRPC } from "@/trpc/client";
 import { useMutation } from "@tanstack/react-query";
+import type { TRPCClientErrorLike } from "@trpc/client";
+import type { AppRouter } from "@/trpc/routers/_app";
 
 import { getCommand } from "@/utils/cli";
 
-import type { CampaignWithColumns } from "@/types/types";
+import type { RunWithColumns } from "@/types/types";
 import type { CurryboInterface } from "@/types/currybo-interface";
 import { getKeys } from "@/utils/helpers";
 
@@ -42,11 +54,11 @@ export type ReducedCurryboInterfaceKeys = {
 };
 
 export default function ParametersManager({
-  campaign,
+  run,
   curryboInterface,
   refetch,
 }: {
-  campaign: CampaignWithColumns;
+  run: RunWithColumns;
   curryboInterface: CurryboInterface;
   refetch(): void;
 }) {
@@ -79,12 +91,19 @@ export default function ParametersManager({
     }, {}) as ReducedCurryboInterface;
 
   const initialObj = getKeys(reducedInterface).reduce(
-    (acc, val) => ({ ...acc, [val]: reducedInterface[val].default ?? {} }),
+    (acc, val) => ({
+      ...acc,
+      [val]: String(reducedInterface[val].default) ?? {},
+    }),
     {},
   ) as ReducedCurryboInterfaceKeys;
 
   const [params, setParams] = useState<ReducedCurryboInterfaceKeys>(initialObj);
   const [copied, setCopied] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<TRPCClientErrorLike<AppRouter> | null>(
+    null,
+  );
 
   const t = useI18n();
 
@@ -96,11 +115,20 @@ export default function ParametersManager({
     setParams(n);
   };
 
-  const runBO = () => {
-    runner.mutate(
-      { campaignId: campaign.id, params },
+  const runBO = async () => {
+    setLoading(true);
+    await runner.mutateAsync(
+      { runId: run.id, params },
       {
-        onSuccess: () => refetch(),
+        onSuccess: () => {
+          refetch();
+          setError(null);
+          setLoading(false);
+        },
+        onError: (e) => {
+          setError(e);
+          setLoading(false);
+        },
       },
     );
   };
@@ -165,14 +193,14 @@ export default function ParametersManager({
       <div className="rounded-md border p-4 mb-8 font-mono flex justify-between items-start gap-2">
         <code className="flex-none">$</code>
         <pre className="block whitespace-pre-wrap flex-1">
-          {getCommand(curryboInterface, params, campaign)}
+          {getCommand(curryboInterface, params, run)}
         </pre>
         <button
           className="text-neutral-400 hover:text-black flex-none"
           onClick={() => {
             setCopied(true);
             navigator.clipboard.writeText(
-              `${getCommand(curryboInterface, params, campaign)}`,
+              `${getCommand(curryboInterface, params, run)}`,
             );
           }}
         >
@@ -180,10 +208,36 @@ export default function ParametersManager({
         </button>
       </div>
 
-      <div>
-        <Button onClick={runBO}>
-          <IconPlayerPlay />
+      {error && (
+        <Alert className="bg-red-600 text-white my-4 whitespace-pre-wrap font-mono">
+          <IconBug />
+          <AlertTitle>{error.data?.code || ""}</AlertTitle>
+          <AlertDescription className="text-white">
+            {error.message}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div className="flex gap-4 items-center">
+        <Button onClick={runBO} disabled={loading}>
+          {loading ? (
+            <IconLoader2 className="animate-spin" />
+          ) : (
+            <IconPlayerPlay />
+          )}
           {t("runBO")}
+        </Button>
+        <Button onClick={runBO} asChild variant="secondary">
+          <Link href={`/api/options/${run.id}`} target="_blank" download>
+            <IconDownload />
+            {t("downloadOptions")}
+          </Link>
+        </Button>
+        <Button onClick={runBO} asChild variant="secondary">
+          <Link href={`/api/data/${run.id}`} target="_blank" download>
+            <IconDownload />
+            {t("downloadMeasurements")}
+          </Link>
         </Button>
       </div>
     </div>

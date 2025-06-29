@@ -29,8 +29,22 @@ model Campaign {
   owner        User     @relation(fields: [email], references: [email])
   email        String
   users        UsersOnCampaigns[]
-  columns      Column[]
   runs         Run[]
+}
+
+model Run {
+  id           Int      @id @default(autoincrement()) 
+  campaign     Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignId   Int
+
+  parent       Run?     @relation("parentId", fields: [parentId], references: [id], onDelete: Cascade)
+  parentId     Int?
+
+  children     Run[]    @relation("parentId")
+
+  name         String
+  createdAt    DateTime @default(now())
+  columns      Column[]
 
   /// [JsonOptions]
   options      Json     @default("[]")
@@ -40,6 +54,9 @@ model Campaign {
 
   /// [JsonObjectives]
   objectives   Json     @default("[]")
+
+  /// [JsonResults]
+  results      Json     @default("{}")
 }
 
 model UsersOnCampaigns {
@@ -56,27 +73,8 @@ model Column {
   name       String
   dataType   DataType 
   columnType ColumnType
-  campaign   Campaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  campaignId Int
-}
-
-model Run {
-  id           Int      @id @default(autoincrement())
-  createdAt    DateTime @default(now())
-  campaign     Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  campaignId   Int
-
-  /// [JsonOptions]
-  options      Json     @default("[]")
-
-  /// [JsonOptions]
-  measurements Json     @default("[]")
-
-  /// [JsonObjectives]
-  objectives   Json     @default("[]")
-
-  /// [Results]
-  results      Json     @default("[]")
+  run        Run        @relation(fields: [runId], references: [id], onDelete: Cascade)
+  runId      Int
 }
 
 enum DataType {

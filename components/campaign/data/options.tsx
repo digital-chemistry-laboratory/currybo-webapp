@@ -17,14 +17,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useTRPC } from "@/trpc/client";
@@ -32,23 +25,23 @@ import { useMutation } from "@tanstack/react-query";
 
 import CsvImport from "@/components/campaign/data/csvImport";
 
-import type { CampaignWithColumns } from "@/types/types";
+import type { RunWithColumns, Options as RunOptions } from "@/types/types";
 
 type Options = { [key: string]: string[] };
 
 export default function Options({
-  campaign,
+  run,
   refetch,
 }: {
-  campaign: CampaignWithColumns;
+  run: RunWithColumns;
   refetch(): void;
 }) {
-  const columns = campaign.columns.filter((c) => c.columnType !== "OUTPUT");
-  const getInitialOptions = (campaign: CampaignWithColumns): Options =>
-    campaign.columns
+  const columns = run.columns.filter((c) => c.columnType !== "OUTPUT");
+  const getInitialOptions = (run: RunWithColumns): Options =>
+    run.columns
       .filter((c) => c.columnType !== "OUTPUT")
       .reduce((acc, val) => {
-        const matchingOptions = campaign.options.filter(
+        const matchingOptions = run.options.filter(
           (o) => o.columnId === val.id,
         );
 
@@ -56,14 +49,14 @@ export default function Options({
       }, {});
 
   const [open, setOpen] = useState<boolean>(false);
-  const [options, setOptions] = useState<Options>(getInitialOptions(campaign));
+  const [options, setOptions] = useState<Options>(getInitialOptions(run));
 
   const trpc = useTRPC();
   const optionsAdder = useMutation(trpc.addOptions.mutationOptions());
 
   const t = useI18n();
 
-  const initialOptions = getInitialOptions(campaign);
+  const initialOptions = getInitialOptions(run);
   const longestOptionsArray = Object.keys(initialOptions)
     .map((k) => initialOptions[k].length)
     .reduce((acc, val) => (val > acc ? val : acc), 0);
@@ -81,16 +74,19 @@ export default function Options({
     e.preventDefault();
 
     optionsAdder.mutate(
-      { campaignId: campaign.id, options },
+      { runId: run.id, options },
       {
         onSuccess: () => refetch(),
       },
     );
   };
 
+  const getOptionsForColumn = (columnId: number, options: RunOptions[]) =>
+    options.find((o) => o.columnId === columnId)?.values ?? [];
+
   useEffect(() => {
-    setOptions(getInitialOptions(campaign));
-  }, [campaign]);
+    setOptions(getInitialOptions(run));
+  }, [run]);
 
   return (
     <Dialog open={open} onOpenChange={() => setOpen(!open)}>
@@ -181,14 +177,15 @@ export default function Options({
         >
           {columns.map((c) => (
             <div key={c.id} className="flex-1 overflow-x-auto">
-              <h3 className="font-semibold mb-2">{c.name}</h3>
+              <div className="flex items-center gap-4 mb-2">
+                <h3 className="font-semibold">{c.name}</h3>
+                <Badge>{getOptionsForColumn(c.id, run.options).length}</Badge>
+              </div>
 
               <ul className="text-sm font-mono whitespace-nowrap">
-                {campaign.options
-                  .filter((o) => o.columnId === c.id)[0]
-                  .values.map((v, i) => (
-                    <li key={i}>{v}</li>
-                  ))}
+                {getOptionsForColumn(c.id, run.options).map((v, i) => (
+                  <li key={i}>{v}</li>
+                ))}
               </ul>
             </div>
           ))}

@@ -44,7 +44,7 @@ import { useI18n } from "@/locales/client";
 import { useTRPC } from "@/trpc/client";
 import { useMutation } from "@tanstack/react-query";
 
-import type { CampaignWithColumns, ObjectiveParams } from "@/types/types";
+import type { RunWithColumns, ObjectiveParams } from "@/types/types";
 import type {
   CurryboInterface,
   ObjectivesKeys,
@@ -54,17 +54,17 @@ type Objective = CurryboInterface["objectives"];
 type ObjectiveType = keyof Objective["keys"];
 
 export default function Objectives({
-  campaign,
+  run,
   curryboInterface,
   refetch,
 }: {
-  campaign: CampaignWithColumns;
+  run: RunWithColumns;
   curryboInterface: CurryboInterface;
   refetch(): void;
 }) {
-  const columns = campaign.columns.filter((c) => c.columnType === "OUTPUT");
+  const t = useI18n();
 
-  if (columns.length === 0) return <></>;
+  const columns = run.columns.filter((c) => c.columnType === "OUTPUT");
 
   const [open, setOpen] = useState<boolean>(false);
   const [objective, setObjective] = useState<string | number | boolean>("");
@@ -73,10 +73,8 @@ export default function Objectives({
     undefined,
   );
   const [column, setColumn] = useState<string>(
-    String(columns[0].id) ?? String(0),
+    String(columns[0]?.id) ?? String(0),
   );
-
-  const t = useI18n();
 
   const trpc = useTRPC();
   const objectiveAdder = useMutation(trpc.addObjective.mutationOptions());
@@ -207,7 +205,11 @@ export default function Objectives({
           <div className="flex-1">
             {objectiveType && (
               <GeneralInput
-                value={objective}
+                value={
+                  options[objectiveType] === "number"
+                    ? String(objective)
+                    : objective
+                }
                 onChange={(v: string | number | boolean | null) =>
                   setObjective(v ?? "")
                 }
@@ -271,7 +273,7 @@ export default function Objectives({
           </Alert>
         )}
 
-        {campaign.objectives.map((obj, i) => (
+        {run.objectives.map((obj, i) => (
           <Alert key={i}>
             <IconMathMaxMin />
             <AlertTitle className="flex justify-between">

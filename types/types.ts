@@ -11,7 +11,16 @@ export interface User {
 }
 
 export type Campaign = PrismaCampaign;
-export type CampaignWithColumns = Prisma.CampaignGetPayload<{
+export type CampaignWithRunsAndColumns = Prisma.CampaignGetPayload<{
+  include: {
+    runs: {
+      include: {
+        columns: true;
+      };
+    };
+  };
+}>;
+export type RunWithColumns = Prisma.RunGetPayload<{
   include: {
     columns: true;
   };
@@ -48,7 +57,7 @@ export interface ObjectiveParams {
   value: string | boolean | number;
 }
 
-export interface Result {
+export interface Point {
   point: {
     [key: string]: string;
   };
@@ -60,10 +69,22 @@ export interface Result {
   };
 }
 
+export interface Results {
+  estimated_current_optimum: {
+    point: {
+      [key: string]: string;
+    };
+    value: {
+      [key: string]: string;
+    };
+  };
+  next_points: Point[];
+}
+
 declare global {
   namespace PrismaJson {
     type JsonOptions = Options[];
     type JsonObjectives = Objective[];
-    type Reuslts = Result[];
+    type JsonResults = Results;
   }
 }

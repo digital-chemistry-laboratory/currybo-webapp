@@ -25,9 +25,13 @@ export default function GeneralInput({
 
   const { type, ...sanitizedParams } = params;
 
-  if (["number", "numberInput"].includes(comp) && typeof value === "number")
+  if (["number", "numberInput"].includes(comp) && typeof value === "string")
     return (
-      <NumberInput value={value} onChange={onChange} {...sanitizedParams} />
+      <NumberInput
+        value={Number(value)}
+        onChange={onChange}
+        {...sanitizedParams}
+      />
     );
   if (comp === "boolean" && typeof value === "boolean")
     return <Switch value={value} onChange={onChange} />;

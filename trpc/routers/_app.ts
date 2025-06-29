@@ -13,9 +13,19 @@ import { getCommand } from "@/utils/cli";
 import { convertByDataType } from "@/types/dataTypes";
 
 import { authorizeLoggedIn, authorizeCampaign } from "@/auth/auth";
-import type { DataType, Objective, ObjectiveParams } from "@/types/types";
+import type {
+  DataType,
+  Objective,
+  ObjectiveParams,
+  Options,
+} from "@/types/types";
 import type { CurryboInterface } from "@/types/currybo-interface";
 import { warn } from "node:console";
+import { getKeys } from "@/utils/helpers";
+import { getFilePath } from "@/utils/fs";
+
+import { promisify } from "util";
+const exec = promisify(require("child_process").exec);
 
 export const dataTypes = ["SMILES", "SCALAR"] as const;
 export const columnTypes = ["SUBSTRATE", "CONDITION", "OUTPUT"] as const;
@@ -49,7 +59,12 @@ export const appRouter = createTRPCRouter({
           id,
         },
         include: {
-          columns: true,
+          runs: {
+            include: {
+              columns: true,
+            },
+            orderBy: { id: "asc" },
+          },
         },
       });
 
@@ -78,8 +93,21 @@ export const appRouter = createTRPCRouter({
         data: {
           name,
           email: ctx.session?.user?.email || "",
+          runs: {
+            create: {
+              name: "Initial Run",
+            },
+          },
         },
       });
+
+      fs.mkdir(
+        `${process.cwd()}/data/currybo_cli_files/${campaign.id}`,
+        { recursive: true },
+        (err) => {
+          if (err) throw err;
+        },
+      );
 
       return campaign;
     }),
@@ -123,28 +151,31 @@ export const appRouter = createTRPCRouter({
   addColumn: baseProcedure
     .input(
       z.object({
-        campaignId: z.number().gt(0).int(),
+        runId: z.number().gt(0).int(),
         name: z.string().nonempty(),
         columnType: z.enum(columnTypes),
         dataType: z.enum(dataTypes),
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const { campaignId, name, columnType, dataType } = input;
+      const { runId, name, columnType, dataType } = input;
 
-      const campaign = await prisma.campaign.findUnique({
+      const run = await prisma.run.findUnique({
         where: {
-          id: campaignId,
+          id: runId,
+        },
+        include: {
+          campaign: true,
         },
       });
 
-      if (!campaign)
+      if (!run)
         throw new TRPCError({
           code: "NOT_FOUND",
-          message: "This campaign was not found",
+          message: "This run was not found",
         });
 
-      authorizeCampaign(campaign, ctx.session);
+      authorizeCampaign(run.campaign, ctx.session);
 
       if (!columnTypes.includes(columnType))
         throw new TRPCError({
@@ -162,7 +193,7 @@ export const appRouter = createTRPCRouter({
           name,
           columnType,
           dataType,
-          campaignId,
+          runId,
         },
       });
 
@@ -184,7 +215,11 @@ export const appRouter = createTRPCRouter({
           id: id,
         },
         include: {
-          campaign: true,
+          run: {
+            include: {
+              campaign: true,
+            },
+          },
         },
       });
 
@@ -194,7 +229,7 @@ export const appRouter = createTRPCRouter({
           message: "This column was not found",
         });
 
-      authorizeCampaign(column.campaign, ctx.session);
+      authorizeCampaign(column.run.campaign, ctx.session);
 
       await prisma.column.delete({
         where: {
@@ -209,50 +244,88 @@ export const appRouter = createTRPCRouter({
   addOptions: baseProcedure
     .input(
       z.object({
-        campaignId: z.number().gt(0).int(),
+        runId: z.number().gt(0).int(),
         options: z.record(z.string().array()),
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const { campaignId, options } = input;
+      const { runId, options } = input;
 
-      const campaign = await prisma.campaign.findUnique({
+      const run = await prisma.run.findUnique({
         where: {
-          id: campaignId,
+          id: runId,
         },
         include: {
           columns: true,
+          campaign: true,
         },
       });
 
-      if (!campaign)
+      if (!run)
         throw new TRPCError({
           code: "NOT_FOUND",
-          message: "This campaign was not found",
+          message: "This run was not found",
         });
 
-      authorizeCampaign(campaign, ctx.session);
+      authorizeCampaign(run.campaign, ctx.session);
 
       const getType = (columnId: number): DataType => {
-        const matches = campaign.columns.filter((c) => c.id === columnId);
+        const matches = run.columns.filter((c) => c.id === columnId);
         return matches[0]?.dataType || "SMILES";
       };
 
       const optionsArr = Object.keys(options).map((k) => ({
         columnId: Number(k),
         values: convertByDataType(
-          options[k].filter((v) => v !== ""),
+          [...new Set(options[k])].filter((v) => v !== "").toSorted(),
           getType(Number(k)),
         ),
       }));
 
-      await prisma.campaign.update({
+      await prisma.run.update({
         where: {
-          id: campaignId,
+          id: runId,
         },
         data: {
           options: optionsArr,
         },
+      });
+
+      /*
+       * Save these options to a currybo options file
+       */
+      const filename = `options_run-${run.id}.csv`;
+      const path = `${process.cwd()}/data/currybo_cli_files/${run.campaign.id}/${filename}`;
+      const header = optionsArr
+        .map((option) => {
+          const column = run.columns.find(
+            (c) => c.id === Number(option.columnId),
+          );
+          if (!column)
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: `No column with the id ${option.columnId} was found`,
+            });
+          return column.name;
+        })
+        .join(",");
+      const maxLength = optionsArr.reduce(
+        (acc, val) => (val.values.length > acc ? val.values.length : acc),
+        0,
+      );
+      const content = Array(maxLength)
+        .fill(0)
+        .map((_, i) =>
+          optionsArr
+            .map((option) => (i < option.values.length ? option.values[i] : ""))
+            .join(","),
+        )
+        .join("\n");
+      const csvData = header + "\n" + content + "\n";
+      fs.writeFile(path, csvData, (err) => {
+        if (err) {
+          throw err;
+        }
       });
 
       return {
@@ -262,29 +335,30 @@ export const appRouter = createTRPCRouter({
   addMeasurements: baseProcedure
     .input(
       z.object({
-        campaignId: z.number().gt(0).int(),
+        runId: z.number().gt(0).int(),
         measurements: z.record(z.string().array()),
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const { campaignId, measurements } = input;
+      const { runId, measurements } = input;
 
-      const campaign = await prisma.campaign.findUnique({
+      const run = await prisma.run.findUnique({
         where: {
-          id: campaignId,
+          id: runId,
         },
         include: {
           columns: true,
+          campaign: true,
         },
       });
 
-      if (!campaign)
+      if (!run)
         throw new TRPCError({
           code: "NOT_FOUND",
-          message: "This campaign was not found",
+          message: "This run was not found",
         });
 
-      authorizeCampaign(campaign, ctx.session);
+      authorizeCampaign(run.campaign, ctx.session);
 
       const asMatrix = Object.keys(measurements).map((m) =>
         measurements[m].filter((v) => v !== ""),
@@ -300,25 +374,54 @@ export const appRouter = createTRPCRouter({
         });
 
       const getType = (columnId: number): DataType => {
-        const matches = campaign.columns.filter((c) => c.id === columnId);
+        const matches = run.columns.filter((c) => c.id === columnId);
         return matches[0]?.dataType || "SMILES";
       };
 
       const measurementsArr = Object.keys(measurements).map((k) => ({
         columnId: Number(k),
-        values: convertByDataType(
-          measurements[k].filter((v) => v !== ""),
-          getType(Number(k)),
-        ),
+        values: measurements[k].filter((v) => v !== ""),
       }));
 
-      await prisma.campaign.update({
+      await prisma.run.update({
         where: {
-          id: campaignId,
+          id: runId,
         },
         data: {
           measurements: measurementsArr,
         },
+      });
+
+      /*
+       * Save these measurements to a currybo data file
+       */
+      const filename = `data_run-${run.id}.csv`;
+      const path = `${process.cwd()}/data/currybo_cli_files/${run.campaign.id}/${filename}`;
+      const header = measurementsArr
+        .map((measurement) => {
+          const column = run.columns.find(
+            (c) => c.id === Number(measurement.columnId),
+          );
+          if (!column)
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: `No column with the id ${measurement.columnId} was found`,
+            });
+          return column.name;
+        })
+        .join(",");
+      const maxLength = measurementsArr[0].values.length;
+      const content = Array(maxLength)
+        .fill(0)
+        .map((_, i) =>
+          measurementsArr.map((measurement) => measurement.values[i]).join(","),
+        )
+        .join("\n");
+      const csvData = header + "\n" + content + "\n";
+      fs.writeFile(path, csvData, (err) => {
+        if (err) {
+          throw err;
+        }
       });
 
       return {
@@ -349,7 +452,11 @@ export const appRouter = createTRPCRouter({
           id: columnId,
         },
         include: {
-          campaign: true,
+          run: {
+            include: {
+              campaign: true,
+            },
+          },
         },
       });
 
@@ -359,7 +466,7 @@ export const appRouter = createTRPCRouter({
           message: "This column was not found",
         });
 
-      authorizeCampaign(column.campaign, ctx.session);
+      authorizeCampaign(column.run.campaign, ctx.session);
 
       const objective = {
         columnId,
@@ -375,11 +482,11 @@ export const appRouter = createTRPCRouter({
             "You cannot define an objective twice for the same parameter",
         });
 
-      const objectives = [...column.campaign.objectives, objective];
+      const objectives = [...column.run.objectives, objective];
 
-      await prisma.campaign.update({
+      await prisma.run.update({
         where: {
-          id: column.campaign.id,
+          id: column.run.id,
         },
         data: {
           objectives,
@@ -405,7 +512,11 @@ export const appRouter = createTRPCRouter({
           id: columnId,
         },
         include: {
-          campaign: true,
+          run: {
+            include: {
+              campaign: true,
+            },
+          },
         },
       });
 
@@ -415,15 +526,15 @@ export const appRouter = createTRPCRouter({
           message: "This column was not found",
         });
 
-      authorizeCampaign(column.campaign, ctx.session);
+      authorizeCampaign(column.run.campaign, ctx.session);
 
-      const objectives = column.campaign.objectives.filter(
+      const objectives = column.run.objectives.filter(
         (_, i) => i !== optionIndex,
       );
 
-      await prisma.campaign.update({
+      await prisma.run.update({
         where: {
-          id: column.campaign.id,
+          id: column.run.id,
         },
         data: {
           objectives,
@@ -437,37 +548,137 @@ export const appRouter = createTRPCRouter({
   runBO: baseProcedure
     .input(
       z.object({
-        campaignId: z.number().gt(0).int(),
+        runId: z.number().gt(0).int(),
         params: z.any(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const { campaignId, params } = input;
+      const { runId, params } = input;
 
       const config = await getCurryboInterface();
 
-      const campaign = await prisma.campaign.findUnique({
+      const run = await prisma.run.findUnique({
         where: {
-          id: campaignId,
+          id: runId,
+        },
+        include: {
+          columns: true,
+          campaign: {
+            include: {
+              runs: true,
+            },
+          },
+        },
+      });
+
+      if (run === null)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "This run was not found",
+        });
+
+      authorizeCampaign(run.campaign, ctx.session);
+
+      const filePath = {
+        data: `${process.cwd()}/data/currybo_cli_files/${run.campaign.id}/data_run-${run.id}.csv`,
+        options: `${process.cwd()}/data/currybo_cli_files/${run.campaign.id}/options_run-${run.id}.csv`,
+      };
+
+      const command = getCommand(config, params, run, filePath, true);
+      const res = await exec(command);
+
+      if (res.stderr) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `CurryBO threw an error:\n\n ${res.stderr}`,
+        });
+      }
+
+      const json = res.stdout;
+      const parsed = JSON.parse(json);
+
+      await prisma.run.update({
+        where: {
+          id: run.id,
+        },
+        data: {
+          results: parsed,
+        },
+      });
+
+      /*
+       * We already create a new run and copy all the data from the previous
+       * run over, such that the user can continue from before.
+       *
+       * This also means that all the json fields need updated columnId values for the newly
+       * created columns
+       */
+      const new_run = await prisma.run.create({
+        data: {
+          campaignId: run.campaign.id,
+          name: `Run ${run.campaign.runs.length + 1}`,
+          columns: {
+            create: run.columns.map((c) => ({
+              name: c.name,
+              columnType: c.columnType,
+              dataType: c.dataType,
+            })),
+          },
+          parentId: run.id,
         },
         include: {
           columns: true,
         },
       });
 
-      if (campaign === null)
-        throw new TRPCError({
-          code: "NOT_FOUND",
-          message: "This campaign was not found",
-        });
+      interface MappingType {
+        [key: string]: number;
+      }
+      const columnMapping: MappingType = run.columns.reduce(
+        (acc, val, i) => ({ ...acc, [val.id]: new_run.columns[i].id }),
+        {},
+      );
+      const optionsWithNewColumns = run.options.map((option) => ({
+        columnId: columnMapping[option.columnId],
+        values: [...option.values],
+      })) as Options[];
+      const measurementsWithNewColumns = run.measurements.map(
+        (measurement) => ({
+          columnId: columnMapping[measurement.columnId],
+          values: [...measurement.values],
+        }),
+      ) as Options[];
+      const objectivesWithNewColumns = run.objectives.map((objective) => ({
+        columnId: columnMapping[objective.columnId],
+        params: [...objective.params],
+      })) as Objective[];
 
-      authorizeCampaign(campaign, ctx.session);
+      await prisma.run.update({
+        where: {
+          id: new_run.id,
+        },
+        data: {
+          options: optionsWithNewColumns,
+          measurements: measurementsWithNewColumns,
+          objectives: objectivesWithNewColumns,
+        },
+      });
 
-      const csv = `${campaign.columns.map((c) => c.name).join(",")}
-
-      `;
-
-      const command = getCommand(config, params, campaign);
+      /*
+       * This means that we also need to copy the currybo files
+       */
+      const files = ["data", "options"] as const;
+      files.forEach((t) => {
+        fs.cp(
+          getFilePath(t, run.campaign.id, run.id),
+          getFilePath(t, run.campaign.id, new_run.id),
+          (err) => {
+            if (err) {
+              throw err;
+            }
+          },
+        );
+      });
 
       return {
         status: "OK",

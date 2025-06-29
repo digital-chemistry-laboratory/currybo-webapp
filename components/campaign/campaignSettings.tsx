@@ -13,13 +13,13 @@ import {
 } from "@/components/ui/dialog";
 
 import { useI18n } from "@/locales/client";
-import type { CampaignWithColumns } from "@/types/types";
+import type { CampaignWithRunsAndColumns } from "@/types/types";
 
 export default function CampaignSettings({
   campaign,
   refetch,
 }: {
-  campaign: CampaignWithColumns;
+  campaign: CampaignWithRunsAndColumns;
   refetch(): void;
 }) {
   const t = useI18n();

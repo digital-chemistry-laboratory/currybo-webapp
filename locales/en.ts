@@ -27,6 +27,15 @@ export default {
   campaignSelection: "Select Campaign",
   search: "Search...",
 
+  clonedData: "Data cloned from {run}",
+  previousRunResults: "Results of previous Run",
+  currentOptimumEstimate: "Current Estimate of Optimum",
+  conditions: "Conditions",
+  estimatedValue: "Estimated Values of Optimum",
+  optimalPointsToMeasureNext: "Optimal Points to measure Next",
+  parameters: "Parameters",
+  expectedResults: "Expected Results",
+
   defineColumns: "Define Parameters",
   defineColumnsDescription: "blubb",
   columnNamePlaceholder: "Catalyst",
@@ -61,7 +70,7 @@ export default {
   maximize: "Maximize",
   lower_bound: "Lower Bound",
   upper_bound: "Upper Bound",
-  threshold: "Threshold",
+  abs_threshold: "Absolute Threshold",
   stagingChanges: "Staging objective configuration for parameter {column}",
   submitOrDelete:
     "Please submit or delete all options here in order to change the parameter",
@@ -73,5 +82,7 @@ export default {
   value: "Value",
 
   advancedOptions: "Advanced Options",
+  downloadOptions: "Download Options File",
+  downloadMeasurements: "Download Measurements File",
   runBO: "Run CurryBO",
 } as const;

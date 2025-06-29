@@ -1,4 +1,4 @@
-import type { CampaignWithColumns, Objective } from "@/types/types";
+import type { Objective, RunWithColumns } from "@/types/types";
 import type { CurryboInterface } from "@/types/currybo-interface";
 import type { ColumnType } from "@/types/types";
 
@@ -6,13 +6,20 @@ import { getKeys } from "./helpers";
 
 import type { ReducedCurryboInterfaceKeys } from "@/components/campaign/parametersManager";
 
+interface FilePath {
+  data: string;
+  options: string;
+}
+
 export function getCommand(
   config: CurryboInterface,
   params: ReducedCurryboInterfaceKeys,
-  campaign: CampaignWithColumns,
+  run: RunWithColumns,
+  filePath?: FilePath,
+  json: boolean = false,
 ) {
   const getDataKeyval = (t: ColumnType) =>
-    campaign.columns
+    run.columns
       .filter((c) => c.columnType === t)
       .map((c) => `name=${c.name},type=${c.dataType.toLowerCase()}`)
       .join(" ");
@@ -20,16 +27,19 @@ export function getCommand(
   const getObjectiveParams = (o: Objective) =>
     o.params.map((p) => `${p.option}=${p.value}`);
   const getObjectives = () =>
-    campaign.objectives
-      .map(
-        (o: Objective) =>
-          `name=${campaign.columns.find((c) => c.id === o.columnId)?.name || ""},${getObjectiveParams(o)}`,
+    run.objectives
+      .map((o: Objective) =>
+        `name=${run.columns.find((c) => c.id === o.columnId)?.name || ""},${getObjectiveParams(o)}`
+          .replace("=true", "=True")
+          .replace("=false", "=False"),
       )
       .join(" ");
 
-  const data = "--data [your-data-file.csv] --options [your-options-file.csv]";
-  const substrates = `${config["input"]["arg"]} ${getDataKeyval("SUBSTRATE")}`;
-  const conditions = `${config["w-columns"]["arg"]} ${getDataKeyval("CONDITION")}`;
+  const data = filePath
+    ? `--data ${filePath.data} --options ${filePath.options}`
+    : "--data [your-data-file.csv] --options [your-options-file.csv]";
+  const substrates = `${config["w-columns"]["arg"]} ${getDataKeyval("SUBSTRATE")}`;
+  const conditions = `${config["input"]["arg"]} ${getDataKeyval("CONDITION")}`;
   const outputs = `${config["output"]["arg"]} ${getDataKeyval("OUTPUT")}`;
   const objectives = `${config["objectives"]["arg"]} ${getObjectives()}`;
 
@@ -41,7 +51,7 @@ export function getCommand(
         Object.keys(params[key]).length === 0
       )
         return "";
-      if (params[key] === config[key]["default"]) return "";
+      if (params[key] === String(config[key]["default"])) return "";
 
       const val = (() => {
         if (!("comp" in config[key])) return "";
@@ -68,5 +78,5 @@ ${substrates} \\
 ${conditions} \\
 ${outputs} \\
 ${objectives} \\
-${options}`;
+${options}${json ? " --json" : ""}`;
 }

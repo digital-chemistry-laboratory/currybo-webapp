@@ -75,6 +75,7 @@ export default async function Login(props: { searchParams: SearchParams }) {
         </I18nProviderClient>
         {Object.values(providerMap).map((provider) => (
           <form
+            key={provider.id}
             id={provider.id}
             action={async () => {
               "use server";

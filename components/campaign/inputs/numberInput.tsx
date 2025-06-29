@@ -17,6 +17,7 @@ export default function NumberInput({
     docs?: string;
     help?: string;
   }) {
+  console.log(name, value);
   return (
     <label>
       <span className="flex gap-2 items-center justify-between">

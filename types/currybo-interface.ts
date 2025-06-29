@@ -15,6 +15,7 @@ export interface CurryboInterface {
   "w-columns": Input;
   objectives: Objectives;
   seed: BatchSize;
+  "initial-seed": BatchSize;
   budget: BatchSize;
   jobs: BatchSize;
   workers: BatchSize;
@@ -34,6 +35,7 @@ export interface CurryboInterface {
   "batch-strategy": Acquisition;
   "qpo-num-samples": BatchSize;
   verbose: JSON;
+  silent: JSON;
   json: JSON;
 }
 
@@ -105,6 +107,8 @@ export interface JSON {
   default: boolean;
   omit_web: boolean;
   omit_core?: boolean;
+  comp?: string;
+  omit_bm?: boolean;
 }
 
 export interface Objectives {
@@ -118,7 +122,7 @@ export interface Objectives {
 }
 
 export interface ObjectivesKeys {
-  threshold: string;
+  abs_threshold: string;
   upper_bound: string;
   lower_bound: string;
   maximize: string;

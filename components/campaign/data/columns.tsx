@@ -36,16 +36,16 @@ import { Input } from "@/components/ui/input";
 import { useTRPC } from "@/trpc/client";
 import { useMutation } from "@tanstack/react-query";
 
-import type { CampaignWithColumns, DataType, ColumnType } from "@/types/types";
+import type { RunWithColumns, DataType, ColumnType } from "@/types/types";
 
 export const dataTypes = ["SMILES", "SCALAR"] as const;
 export const columnTypes = ["SUBSTRATE", "CONDITION", "OUTPUT"] as const;
 
 export default function Columns({
-  campaign,
+  run,
   refetch,
 }: {
-  campaign: CampaignWithColumns;
+  run: RunWithColumns;
   refetch(): void;
 }) {
   const [open, setOpen] = useState<boolean>(false);
@@ -66,7 +66,7 @@ export default function Columns({
     if (!name) return;
 
     columnAdder.mutate(
-      { campaignId: campaign.id, name, columnType, dataType },
+      { runId: run.id, name, columnType, dataType },
       {
         onSuccess: () => refetch(),
       },
@@ -150,7 +150,7 @@ export default function Columns({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {campaign.columns.map((col, i) => (
+            {run.columns.map((col, i) => (
               <TableRow key={i}>
                 <TableCell>{col.name}</TableCell>
                 <TableCell>{t(col.columnType)}</TableCell>

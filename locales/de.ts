@@ -27,6 +27,15 @@ export default {
   campaignSelection: "Kampagne Auswählen",
   search: "Suche...",
 
+  clonedData: "Daten von {run} kopiert",
+  previousRunResults: "Resultate des vorherigen Runs",
+  currentOptimumEstimate: "Aktuelle Schätzung des Optimum",
+  conditions: "Bedingungen",
+  estimatedValue: "Geschätzte Werte des Optimums",
+  optimalPointsToMeasureNext: "Optimale Punkte für nächste Messungen",
+  parameters: "Parameter",
+  expectedResults: "Erwartete Resultate",
+
   defineColumns: "Parameter definieren",
   defineColumnsDescription: "blubb",
   columnNamePlaceholder: "Katalysator",
@@ -61,7 +70,7 @@ export default {
   maximize: "Maximieren",
   lower_bound: "Untere Schranke",
   upper_bound: "Obere Schranke",
-  threshold: "Schwellenwert",
+  abs_threshold: "Absoluter Schwellenwert",
   stagingChanges: "Auszuführende Objektiv-Konfiguration für Parameter {column}",
   submitOrDelete:
     "Bitte speichere oder lösche die Optionen hier, um den Parameter zu ändern",
@@ -73,5 +82,7 @@ export default {
   value: "Wert",
 
   advancedOptions: "Erweiterte Optionen",
+  downloadOptions: "Optionen-Datei herunterladen",
+  downloadMeasurements: "Messungen-Datei herunterladen",
   runBO: "CurryBO Ausführen",
 } as const;

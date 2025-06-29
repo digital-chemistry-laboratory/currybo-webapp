@@ -1,6 +1,6 @@
 "use client";
 
-import { use } from "react";
+import { use, useEffect, useState, useRef } from "react";
 
 import { useTRPC } from "@/trpc/client";
 import { useQuery } from "@tanstack/react-query";
@@ -10,8 +10,12 @@ import { useI18n } from "@/locales/client";
 import CampaignSettings from "@/components/campaign/campaignSettings";
 import DataManager from "@/components/campaign/dataManager";
 import ParametersManager from "@/components/campaign/parametersManager";
+import ResultsDisplay from "@/components/campaign/results/resultsDisplay";
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { Button } from "@/components/ui/button";
+import { CampaignWithRunsAndColumns } from "@/types/types";
 
 export default function Campaign({
   params,
@@ -29,7 +33,35 @@ export default function Campaign({
   );
   const { data: curryboInterface } = useQuery(trpc.getInterface.queryOptions());
 
+  const [run, setRun] = useState<string | null>(null);
+  const previousCampaign = useRef<CampaignWithRunsAndColumns | null>(null);
+
+  const getParentRunName = (parentId: number) =>
+    campaign?.runs.find((r) => r.id === parentId)?.name ?? "";
+
+  useEffect(() => {
+    if (!campaign) return;
+    setRun(String(campaign.runs.at(-1)!.id));
+  }, [campaign]);
+
+  useEffect(() => {
+    /*
+     * If we got a new run (length of old and new campaign.run don't match),
+     * switch to the newly created run.
+     */
+    if (!campaign) return;
+
+    if (previousCampaign.current) {
+      if (previousCampaign.current.runs.length !== campaign.runs.length) {
+        setRun(String(campaign.runs.at(-1)!.id));
+      }
+    }
+
+    previousCampaign.current = campaign;
+  }, [campaign]);
+
   if (!campaign) return <></>;
+  if (run === null) return <></>;
 
   return (
     <div className="w-full max-w-[1200px] p-6 mx-auto">
@@ -38,24 +70,56 @@ export default function Campaign({
         <CampaignSettings campaign={campaign} refetch={refetch} />
       </div>
 
-      <div className="mt-16 mx-auto">
-        {curryboInterface && (
-          <DataManager
-            campaign={campaign}
-            refetch={refetch}
-            curryboInterface={curryboInterface}
-          />
-        )}
-      </div>
-      <div>
-        {curryboInterface && (
-          <ParametersManager
-            campaign={campaign}
-            refetch={refetch}
-            curryboInterface={curryboInterface}
-          />
-        )}
-      </div>
+      <Tabs
+        value={run}
+        onValueChange={(v: string) => setRun(v)}
+        className="mt-8"
+      >
+        <TabsList>
+          {campaign.runs.map((run) => (
+            <TabsTrigger key={run.id} value={String(run.id)}>
+              {run.name}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {campaign.runs.map((run, i) => (
+          <TabsContent key={run.id} value={String(run.id)}>
+            <h2 className="font-semibold text-xl lg:text-3xl">{run.name}</h2>
+            {run.parentId !== null && (
+              <p>{t("clonedData", { run: getParentRunName(run.parentId) })}</p>
+            )}
+            {i > 0 && (
+              <div className="mt-16 mx-auto">
+                <ResultsDisplay
+                  results={
+                    campaign.runs.find((r) => r.id === run.parentId)?.results ??
+                    null
+                  }
+                  prevRunName={getParentRunName(run.parentId || 0)}
+                />
+              </div>
+            )}
+            <div className="mt-16 mx-auto">
+              {curryboInterface && (
+                <DataManager
+                  run={run}
+                  refetch={refetch}
+                  curryboInterface={curryboInterface}
+                />
+              )}
+            </div>
+            <div>
+              {curryboInterface && (
+                <ParametersManager
+                  run={run}
+                  refetch={refetch}
+                  curryboInterface={curryboInterface}
+                />
+              )}
+            </div>
+          </TabsContent>
+        ))}
+      </Tabs>
     </div>
   );
 }

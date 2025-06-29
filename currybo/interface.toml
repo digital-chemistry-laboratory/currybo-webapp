@@ -58,6 +58,7 @@ action = "store_true"
 default = false
 omit_web = true
 omit_core = true
+comp = "boolean"
 
 [input]
 arg = "--input"
@@ -100,7 +101,7 @@ defalut = []
 nargs = "+"
 comp = "keyval"
 [objectives.keys]
-threshold = "number"
+abs_threshold = "number"
 upper_bound = "number"
 lower_bound = "number"
 maximize = "boolean"
@@ -114,6 +115,14 @@ comp = "numberInput"
 omit_web = true
 omit_bm = true
 
+[initial-seed]
+arg = "--initial-seed"
+name = "Initial Seed"
+help = "Number of data points to seed the initial run with"
+default = 3
+comp = "numberInput"
+omit_web = true
+omit_core = true
 
 #
 # COMPUTATION
@@ -327,6 +336,15 @@ help = "Verbose Output"
 action = "store_true"
 default = false
 omit_web = true
+
+[silent]
+arg = "--silent"
+name = "Silent"
+help = "Do not generate any output. Useful for benchmarking."
+action = "store_true"
+default = false
+omit_web = true
+omit_bm = true
 
 [json]
 arg = "--json"

@@ -33,25 +33,22 @@ import { useMutation } from "@tanstack/react-query";
 import type { TRPCClientErrorLike } from "@trpc/client";
 import type { AppRouter } from "@/trpc/routers/_app";
 
-import type {
-  CampaignWithColumns,
-  Options as OptionsType,
-} from "@/types/types";
+import type { RunWithColumns, Options as OptionsType } from "@/types/types";
 
 interface Options {
   [key: string]: string[];
 }
 
 export default function Measurements({
-  campaign,
+  run,
   refetch,
 }: {
-  campaign: CampaignWithColumns;
+  run: RunWithColumns;
   refetch(): void;
 }) {
-  const getInitialMeasurements = (campaign: CampaignWithColumns) =>
-    campaign.columns.reduce((acc, val) => {
-      const matchingMeasurements = campaign.measurements.filter(
+  const getInitialMeasurements = (run: RunWithColumns) =>
+    run.columns.reduce((acc, val) => {
+      const matchingMeasurements = run.measurements.filter(
         (o: OptionsType) => o.columnId === val.id,
       );
 
@@ -62,7 +59,7 @@ export default function Measurements({
 
   const [open, setOpen] = useState<boolean>(false);
   const [measurements, setMeasurements] = useState<Options>(
-    getInitialMeasurements(campaign),
+    getInitialMeasurements(run),
   );
   const [error, setError] = useState<TRPCClientErrorLike<AppRouter> | null>(
     null,
@@ -86,7 +83,7 @@ export default function Measurements({
     e.preventDefault();
 
     measurementsAdder.mutate(
-      { campaignId: campaign.id, measurements },
+      { runId: run.id, measurements },
       {
         onSuccess: () => {
           setError(null);
@@ -100,15 +97,15 @@ export default function Measurements({
   };
 
   useEffect(() => {
-    setMeasurements(getInitialMeasurements(campaign));
-  }, [campaign]);
+    setMeasurements(getInitialMeasurements(run));
+  }, [run]);
 
   return (
     <Dialog open={open} onOpenChange={() => setOpen(!open)}>
       <DialogTrigger asChild={true}>
         <button
           className="w-48 h-48 flex flex-col gap-2 items-center justify-center bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-md p-4 disabled:text-neutral-400"
-          disabled={campaign.columns.length === 0}
+          disabled={run.columns.length === 0}
         >
           <IconFlask size={28} />
           {t("defineMeasurements")}
@@ -123,15 +120,15 @@ export default function Measurements({
         </DialogHeader>
 
         <form onSubmit={addMeasurements}>
-          <Tabs defaultValue={String(campaign.columns[0]?.id || "")}>
+          <Tabs defaultValue={String(run.columns[0]?.id || "")}>
             <TabsList>
-              {campaign.columns.map((col) => (
+              {run.columns.map((col) => (
                 <TabsTrigger key={col.id} value={String(col.id)}>
                   {col.name}
                 </TabsTrigger>
               ))}
             </TabsList>
-            {campaign.columns.map((col) => (
+            {run.columns.map((col) => (
               <TabsContent key={col.id} value={String(col.id)}>
                 <Textarea
                   value={measurements[col.id]?.join("\n") || ""}
@@ -163,7 +160,7 @@ export default function Measurements({
         <Table>
           <TableHeader>
             <TableRow>
-              {campaign.columns.map((c) => (
+              {run.columns.map((c) => (
                 <TableHead className="font-semibold" key={c.id}>
                   {c.name}
                 </TableHead>
@@ -171,16 +168,15 @@ export default function Measurements({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {Array(campaign.measurements[0]?.values.length || 0)
+            {Array(run.measurements[0]?.values.length || 0)
               .fill(0)
               .map((_, i) => i)
               .map((i) => (
                 <TableRow key={i}>
-                  {campaign.columns.map((c) => (
+                  {run.columns.map((c) => (
                     <TableCell key={c.id}>
-                      {campaign.measurements.filter(
-                        (m) => m.columnId === c.id,
-                      )[0]?.values[i] || ""}
+                      {run.measurements.filter((m) => m.columnId === c.id)[0]
+                        ?.values[i] || ""}
                     </TableCell>
                   ))}
                 </TableRow>
