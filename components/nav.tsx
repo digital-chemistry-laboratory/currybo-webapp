@@ -1,6 +1,7 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { headers } from "next/headers";
 
 import { SessionProvider } from "next-auth/react";
 
@@ -9,15 +10,15 @@ import ColorSchemeSwitcher from "@/components/nav/colorSchemeSwitcher";
 import LanguageSwitcher from "@/components/nav/languageSwitcher";
 import MobileNav from "@/components/nav/mobileNav";
 
-import { getI18n, getCurrentLocale } from "@/locales/server";
+import { useI18n, useCurrentLocale } from "@/locales/client";
 import { I18nProviderClient } from "@/locales/client";
+import { usePathname } from "next/navigation";
 
-export default async function Nav() {
-  const headersList = await headers();
-  const pathname = headersList.get("x-current-path") || "undef";
+export default function Nav() {
+  const pathname = usePathname();
 
-  const t = await getI18n();
-  const locale = await getCurrentLocale();
+  const t = useI18n();
+  const locale = useCurrentLocale();
 
   let navItems = [
     {

@@ -3,20 +3,12 @@
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 
-import { IconBug, IconDeviceFloppy, IconFlask } from "@tabler/icons-react";
+import { IconBug, IconDeviceFloppy } from "@tabler/icons-react";
 
 import { useI18n } from "@/locales/client";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -34,6 +26,8 @@ import type { TRPCClientErrorLike } from "@trpc/client";
 import type { AppRouter } from "@/trpc/routers/_app";
 
 import type { RunWithColumns, Options as OptionsType } from "@/types/types";
+import SmilesGallery from "@/components/smilesGallery";
+import { getKeys } from "@/utils/helpers";
 
 interface Options {
   [key: string]: string[];
@@ -101,89 +95,67 @@ export default function Measurements({
   }, [run]);
 
   return (
-    <Dialog open={open} onOpenChange={() => setOpen(!open)}>
-      <DialogTrigger asChild={true}>
-        <button
-          className="w-48 h-48 flex flex-col gap-2 items-center justify-center bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-md p-4 disabled:text-neutral-400"
-          disabled={run.columns.length === 0}
-        >
-          <IconFlask size={28} />
-          {t("defineMeasurements")}
-        </button>
-      </DialogTrigger>
-      <DialogContent className="max-w-[900px]!">
-        <DialogHeader>
-          <DialogTitle>{t("defineMeasurements")}</DialogTitle>
-          <DialogDescription>
-            {t("defineMeasurementsDescription")}
-          </DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={addMeasurements}>
-          <Tabs defaultValue={String(run.columns[0]?.id || "")}>
-            <TabsList>
-              {run.columns.map((col) => (
-                <TabsTrigger key={col.id} value={String(col.id)}>
-                  {col.name}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+    <>
+      <form onSubmit={addMeasurements}>
+        <Tabs defaultValue={String(run.columns[0]?.id || "")}>
+          <TabsList>
             {run.columns.map((col) => (
-              <TabsContent key={col.id} value={String(col.id)}>
-                <Textarea
-                  value={measurements[col.id]?.join("\n") || ""}
-                  onChange={(e) => updateMeasurements(e.target.value, col.id)}
-                  placeholder={t("measurementsPlaceholder")}
-                  rows={10}
-                  className="font-mono"
-                />
-              </TabsContent>
+              <TabsTrigger key={col.id} value={String(col.id)}>
+                {col.name}
+              </TabsTrigger>
             ))}
-          </Tabs>
+          </TabsList>
+          {run.columns.map((col) => (
+            <TabsContent key={col.id} value={String(col.id)}>
+              <Textarea
+                value={measurements[col.id]?.join("\n") || ""}
+                onChange={(e) => updateMeasurements(e.target.value, col.id)}
+                placeholder={t("measurementsPlaceholder")}
+                rows={10}
+                className="font-mono"
+              />
+            </TabsContent>
+          ))}
+        </Tabs>
 
-          {error && (
-            <Alert className="bg-red-600 text-white mt-4">
-              <IconBug />
-              <AlertTitle>{error.data?.code || ""}</AlertTitle>
-              <AlertDescription className="text-white">
-                {error.message}
-              </AlertDescription>
-            </Alert>
-          )}
+        {error && (
+          <Alert className="bg-red-600 text-white mt-4">
+            <IconBug />
+            <AlertTitle>{error.data?.code || ""}</AlertTitle>
+            <AlertDescription className="text-white">
+              {error.message}
+            </AlertDescription>
+          </Alert>
+        )}
 
-          <Button type="submit" className="mt-4">
-            <IconDeviceFloppy />
-            {t("save")}
-          </Button>
-        </form>
+        <Button type="submit" className="mt-4">
+          <IconDeviceFloppy />
+          {t("save")}
+        </Button>
+      </form>
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {run.columns.map((c) => (
-                <TableHead className="font-semibold" key={c.id}>
-                  {c.name}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {Array(run.measurements[0]?.values.length || 0)
-              .fill(0)
-              .map((_, i) => i)
-              .map((i) => (
-                <TableRow key={i}>
-                  {run.columns.map((c) => (
-                    <TableCell key={c.id}>
-                      {run.measurements.filter((m) => m.columnId === c.id)[0]
-                        ?.values[i] || ""}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-          </TableBody>
-        </Table>
-      </DialogContent>
-    </Dialog>
+      <div className="grid grid-cols-1 gap-1">
+        {run.measurements.length > 0 &&
+          Array(run.measurements[0].values.length || 0)
+            .fill(0)
+            .map((_, i) => (
+              <SmilesGallery
+                key={i}
+                smiles={run.columns
+                  .filter((c) => c.dataType === "SMILES")
+                  .reduce(
+                    (acc, val) => ({
+                      ...acc,
+                      [val.name]: [
+                        run.measurements.find((c) => c.columnId === val.id)!
+                          .values[i],
+                      ],
+                    }),
+                    {},
+                  )}
+              />
+            ))}
+      </div>
+    </>
   );
 }

@@ -5,6 +5,7 @@ const withNextra = nextra({
 });
 
 export default withNextra({
+  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   experimental: {
     nodeMiddleware: true,
   },

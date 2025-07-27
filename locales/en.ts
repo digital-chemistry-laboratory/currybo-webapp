@@ -5,6 +5,8 @@ export default {
   main: "Home",
   username: "Username",
   password: "Password",
+  invalidCredentials: "Invalid Credentials",
+  invalidCredentialsDesc: "Either your Username or Password were incorrect",
   signIn: "Sign In",
   docs: "Docs",
   colorScheme: "Color Scheme",

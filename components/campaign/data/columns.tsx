@@ -85,89 +85,76 @@ export default function Columns({
   };
 
   return (
-    <Dialog open={open} onOpenChange={() => setOpen(!open)}>
-      <DialogTrigger asChild={true}>
-        <button className="w-48 h-48 flex flex-col gap-2 items-center justify-center bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-md p-4">
-          <IconTable size={28} />
-          {t("defineColumns")}
-        </button>
-      </DialogTrigger>
-      <DialogContent className="max-w-[900px]!">
-        <DialogHeader>
-          <DialogTitle>{t("defineColumns")}</DialogTitle>
-          <DialogDescription>{t("defineColumnsDescription")}</DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={addColumn} className="flex gap-2">
-          <Input
-            className="flex-2"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t("columnNamePlaceholder")}
-          />
-          <Select
-            value={columnType}
-            onValueChange={(v: ColumnType) => setColumnType(v)}
-          >
-            <SelectTrigger className="flex-1">
-              <SelectValue placeholder="ColumnType" />
-            </SelectTrigger>
-            <SelectContent>
-              {columnTypes.map((ct, i) => (
-                <SelectItem key={i} value={ct}>
-                  {t(ct)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={dataType}
-            onValueChange={(v: DataType) => setDataType(v)}
-          >
-            <SelectTrigger className="flex-1">
-              <SelectValue placeholder="DataType" />
-            </SelectTrigger>
-            <SelectContent>
-              {dataTypes.map((dt, i) => (
-                <SelectItem key={i} value={dt}>
-                  {t(dt)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button type="submit">
-            <IconPlus />
-          </Button>
-        </form>
-
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="font-semibold">{t("name")}</TableHead>
-              <TableHead className="font-semibold">{t("columnType")}</TableHead>
-              <TableHead className="font-semibold">{t("dataType")}</TableHead>
-              <TableHead />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {run.columns.map((col, i) => (
-              <TableRow key={i}>
-                <TableCell>{col.name}</TableCell>
-                <TableCell>{t(col.columnType)}</TableCell>
-                <TableCell>{t(col.dataType)}</TableCell>
-                <TableCell>
-                  <button
-                    onClick={() => removeColumn(col.id)}
-                    className="bg-transparent hover:bg-red-100 p-1 rounded-md"
-                  >
-                    <IconTrash className="text-red-600" size={20} />
-                  </button>
-                </TableCell>
-              </TableRow>
+    <div>
+      <form onSubmit={addColumn} className="flex gap-2">
+        <Input
+          className="flex-2"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={t("columnNamePlaceholder")}
+        />
+        <Select
+          value={columnType}
+          onValueChange={(v: ColumnType) => setColumnType(v)}
+        >
+          <SelectTrigger className="flex-1">
+            <SelectValue placeholder="ColumnType" />
+          </SelectTrigger>
+          <SelectContent>
+            {columnTypes.map((ct, i) => (
+              <SelectItem key={i} value={ct}>
+                {t(ct)}
+              </SelectItem>
             ))}
-          </TableBody>
-        </Table>
-      </DialogContent>
-    </Dialog>
+          </SelectContent>
+        </Select>
+        <Select
+          value={dataType}
+          onValueChange={(v: DataType) => setDataType(v)}
+        >
+          <SelectTrigger className="flex-1">
+            <SelectValue placeholder="DataType" />
+          </SelectTrigger>
+          <SelectContent>
+            {dataTypes.map((dt, i) => (
+              <SelectItem key={i} value={dt}>
+                {t(dt)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button type="submit">
+          <IconPlus />
+        </Button>
+      </form>
+
+      <Table className="mt-8">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="font-semibold">{t("name")}</TableHead>
+            <TableHead className="font-semibold">{t("columnType")}</TableHead>
+            <TableHead className="font-semibold">{t("dataType")}</TableHead>
+            <TableHead />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {run.columns.map((col, i) => (
+            <TableRow key={i}>
+              <TableCell>{col.name}</TableCell>
+              <TableCell>{t(col.columnType)}</TableCell>
+              <TableCell>{t(col.dataType)}</TableCell>
+              <TableCell>
+                <button
+                  onClick={() => removeColumn(col.id)}
+                  className="bg-transparent hover:bg-red-100 p-1 rounded-md"
+                >
+                  <IconTrash className="text-red-600" size={20} />
+                </button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }

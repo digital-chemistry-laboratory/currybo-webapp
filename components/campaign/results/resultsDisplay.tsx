@@ -1,3 +1,4 @@
+import SmilesGallery from "@/components/smilesGallery";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useI18n } from "@/locales/client";
 
@@ -16,8 +17,6 @@ export default function ResultsDisplay({
 
   if (!results) return <></>;
 
-  console.log(results);
-
   const currentOptimumPoint = results.estimated_current_optimum.point;
   const currentOptimumValue = results.estimated_current_optimum.value;
   const next = results.next_points;
@@ -32,11 +31,10 @@ export default function ResultsDisplay({
         <AlertDescription>
           <p className="font-semibold">{t("currentOptimumEstimate")}</p>
 
-          <p>{t("conditions")}:</p>
-          <ul className="list-disc ml-4">
+          <ul>
             {getKeys(currentOptimumPoint).map((key, i) => (
               <li key={i}>
-                {key}: {currentOptimumPoint[key]}
+                <SmilesGallery smiles={{ [key]: [currentOptimumPoint[key]] }} />
               </li>
             ))}
           </ul>
@@ -45,7 +43,7 @@ export default function ResultsDisplay({
           <ul className="list-disc ml-4">
             {getKeys(currentOptimumValue).map((key, i) => (
               <li key={i}>
-                {key}: {currentOptimumValue[key]}
+                {t("general")} {key}: {currentOptimumValue[key]}
               </li>
             ))}
           </ul>
@@ -54,15 +52,12 @@ export default function ResultsDisplay({
 
           {next.map((point, i) => (
             <div key={i}>
-              <p>{t("parameters")}</p>
-
-              <ul className="list-disc ml-4">
-                {getKeys(point.point).map((key, j) => (
-                  <li key={j}>
-                    {key}: {point.point[key]}
-                  </li>
-                ))}
-              </ul>
+              <SmilesGallery
+                smiles={getKeys(point.point).reduce(
+                  (acc, val) => ({ ...acc, [val]: [point.point[val]] }),
+                  {},
+                )}
+              />
 
               <p>{t("expectedResults")}</p>
 

@@ -50,27 +50,31 @@ const providers: Provider[] = [
     authorize: async (credentials) => {
       if (!credentials.username || !credentials.password) return null;
 
-      let user = null;
-
       const base = `cn=${credentials.username},ou=users,ou=nethz,ou=id,ou=auth,o=ethz,c=ch`;
 
-      const opts = {
-        attributes: ["uid", "sn", "givenName", "mail"],
-      };
+      let entry;
+      try {
+        const opts = {
+          attributes: ["uid", "sn", "givenName", "mail"],
+        };
 
-      await client.bind(base, credentials.password as string);
+        await client.bind(base, credentials.password as string);
 
-      const { searchEntries, searchReferences } = await client.search(
-        base,
-        opts,
-      );
+        const { searchEntries } = await client.search(base, opts);
+
+        if (!searchEntries || searchEntries.length === 0) return null;
+
+        entry = searchEntries[0];
+      } catch (e) {
+        return null;
+      }
 
       const data = {
-        username: searchEntries[0].uid as string,
-        firstName: searchEntries[0].givenName as string,
-        lastName: searchEntries[0].sn as string,
-        name: `${searchEntries[0].givenName} ${searchEntries[0].sn}`,
-        email: searchEntries[0].mail as string,
+        username: entry.uid as string,
+        firstName: entry.givenName as string,
+        lastName: entry.sn as string,
+        name: `${entry.givenName} ${entry.sn}`,
+        email: entry.mail as string,
       };
 
       return data;
