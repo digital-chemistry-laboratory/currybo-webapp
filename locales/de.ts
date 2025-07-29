@@ -32,6 +32,7 @@ export default {
   clonedData: "Daten von {run} kopiert",
   previousRunResults: "Resultate des vorherigen Runs",
   currentOptimumEstimate: "Aktuelle Schätzung des Optimum",
+  general: "Generelle/r/s",
   conditions: "Bedingungen",
   estimatedValue: "Geschätzte Werte des Optimums",
   optimalPointsToMeasureNext: "Optimale Punkte für nächste Messungen",
@@ -50,6 +51,10 @@ export default {
   columnType: "Parametertyp",
   dataType: "Datentyp",
   columns: "parameter",
+  done: "Fertig",
+  doneDescription: "blubb",
+  previous: "Zurück",
+  next: "Weiter",
 
   campaignSettings: "Einstellungen für diese Kampagne",
   campaignSettingsDescription: "blubb",
