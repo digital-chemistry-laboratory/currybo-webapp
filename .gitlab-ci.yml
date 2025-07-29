@@ -1,6 +1,7 @@
 stages:
   - test
   - build
+  - deploy
 
 test:
   stage: build
@@ -36,6 +37,19 @@ build:
   script:
     - docker build -t "$CI_REGISTRY/$CI_REGISTRY_IMAGE:latest" ./
     - docker push "$CI_REGISTRY/$CI_REGISTRY_IMAGE:latest"
+  environment:
+    name: production
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - chmod og= $SSH_PRIVATE_KEY
+    - apk update && apk add openssh-client
+    - ssh -i $SSH_PRIVATE_KEY -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_HOST "docker service update --image $CI_REGISTRY/$CI_REGISTRY_IMAGE:latest $MATL_SERVICE"
+    - ssh -i $SSH_PRIVATE_KEY -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_HOST "docker service update --image $CI_REGISTRY/$CI_REGISTRY_IMAGE:latest $CHAB_SERVICE"
   environment:
     name: production
   only:
