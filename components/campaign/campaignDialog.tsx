@@ -4,22 +4,12 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 
 import { IconCircleDashedPlus, IconPlus } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 import { useI18n } from "@/locales/client";
 
 import { useTRPC } from "@/trpc/client";
 import { useMutation } from "@tanstack/react-query";
+import { Button, Modal, TextInput } from "@mantine/core";
 
 export default function CampaignDialog({ refetch }: { refetch(): void }) {
   const [campaignName, setCampaignName] = useState<string>("");
@@ -44,42 +34,46 @@ export default function CampaignDialog({ refetch }: { refetch(): void }) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={() => setOpen(!open)}>
-      <DialogTrigger asChild>
-        <button className="flex flex-col gap-2 items-center group">
-          <IconCircleDashedPlus
-            name="add"
-            stroke={2}
-            size={32}
-            className="w-16 h-16 group-hover:rotate-90 transition-transform duration-250 text-black"
-          />
-          {t("createCampaign")}
-        </button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("createCampaign")}</DialogTitle>
-          <DialogDescription>{t("createCampaignDesc")}</DialogDescription>
-        </DialogHeader>
+    <>
+      <button
+        className="flex flex-col gap-2 items-center group"
+        onClick={() => setOpen(true)}
+      >
+        <IconCircleDashedPlus
+          name="add"
+          stroke={2}
+          size={32}
+          className="w-16 h-16 group-hover:rotate-90 transition-transform duration-250 text-black"
+        />
+        {t("createCampaign")}
+      </button>
+
+      <Modal
+        opened={open}
+        onClose={() => setOpen(!open)}
+        title={t("createCampaign")}
+      >
+        <p className="text-sm mb-2">{t("createCampaignDesc")}</p>
         <form
           onSubmit={handleSubmit}
           className="grid w-full items-center gap-2"
         >
-          <div className="grid w-full items-center gap-2">
-            <Label htmlFor="campaignName">{t("campaignName")}</Label>
-            <Input
-              id="campaignName"
-              value={campaignName}
-              onChange={(e) => setCampaignName(e.target.value)}
-              placeholder={t("borylation")}
-            />
-          </div>
-          <Button type="submit" className="w-fit" disabled={!campaignName}>
-            <IconPlus />
+          <TextInput
+            id="campaignName"
+            label={t("campaignName")}
+            value={campaignName}
+            onChange={(e) => setCampaignName(e.target.value)}
+            placeholder={t("borylation")}
+          />
+          <Button
+            type="submit"
+            disabled={!campaignName}
+            leftSection={<IconPlus />}
+          >
             {t("createCampaign")}
           </Button>
         </form>
-      </DialogContent>
-    </Dialog>
+      </Modal>
+    </>
   );
 }

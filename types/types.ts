@@ -18,6 +18,22 @@ export type CampaignWithRunsAndColumns = Prisma.CampaignGetPayload<{
         columns: true;
       };
     };
+    users: {
+      include: {
+        user: {
+          select: {
+            firstName: true;
+            lastName: true;
+            email: true;
+          };
+        };
+      };
+    };
+    owner: {
+      select: {
+        email: true;
+      };
+    };
   };
 }>;
 export type RunWithColumns = Prisma.RunGetPayload<{
@@ -39,8 +55,8 @@ export interface Column {
   campaign?: Campaign;
 }
 
-export type DataType = "SCALAR" | "SMILES";
-export type ColumnType = "SUBSTRATE" | "CONDITION" | "OUTPUT";
+export type DataType = "SCALAR" | "SMILES" | "ARRAY";
+export type ColumnType = "SUBSTRATE" | "CONDITION" | "TARGET";
 
 export interface Options {
   columnId: number;

@@ -102,7 +102,7 @@ export default function ColorSchemeSwitcher() {
         {data.map((item) => (
           <Menu.Item key={item.value}>
             <button
-              className={`p-3 rounded-md cursor-pointer block w-full flex gap-4 items-center ${item.active ? "bg-amber-100 hover:bg-amber-200 dark:bg-amber-900 dark:hover:bg-amber-800" : "bg-white dark:bg-black hover:bg-neutral-100 dark:hover:bg-neutral-800"}`}
+              className={`p-3 rounded-md cursor-pointer block w-full flex gap-4 items-center ${item.active ? "bg-orange-100 hover:bg-orange-200 dark:bg-orange-900 dark:hover:bg-orange-800" : "bg-white dark:bg-black hover:bg-neutral-100 dark:hover:bg-neutral-800"}`}
               onClick={() => setColorScheme(item.value)}
             >
               <Icon name={item.icon} />

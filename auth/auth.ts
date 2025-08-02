@@ -1,14 +1,29 @@
+import { Prisma } from "@prisma/client";
+
 import type { Campaign } from "@/types/types";
 import { TRPCError } from "@trpc/server";
 
 import type { Session } from "next-auth";
 
+type CampaignWithUsers = Prisma.CampaignGetPayload<{
+  include: {
+    users: true;
+  };
+}>;
+
 export function authorizeCampaign(
-  campaign: Campaign,
+  campaign: Campaign | CampaignWithUsers,
   session: Session | null,
   needsOwnership: boolean = false,
 ): void | never {
-  if (campaign.email !== session?.user?.email)
+  const allowed = (() => {
+    if (needsOwnership) return [campaign.email];
+    if ("users" in campaign)
+      return [campaign.email, ...campaign.users.map((u) => u.email)];
+    return [campaign.email];
+  })();
+
+  if (!allowed.includes(session?.user?.email ?? ""))
     throw new TRPCError({
       code: "UNAUTHORIZED",
       message: "You do not have access to this campaign",

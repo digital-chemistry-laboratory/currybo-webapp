@@ -5,11 +5,9 @@ import type { FormEvent } from "react";
 
 import { IconDeviceFloppy, IconList } from "@tabler/icons-react";
 
-import { useI18n } from "@/locales/client";
+import { Button, Tabs, Textarea } from "@mantine/core";
 
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
+import { useI18n } from "@/locales/client";
 
 import { useTRPC } from "@/trpc/client";
 import { useMutation } from "@tanstack/react-query";
@@ -28,10 +26,10 @@ export default function Options({
   run: RunWithColumns;
   refetch(): void;
 }) {
-  const columns = run.columns.filter((c) => c.columnType !== "OUTPUT");
+  const columns = run.columns.filter((c) => c.columnType !== "TARGET");
   const getInitialOptions = (run: RunWithColumns): Options =>
     run.columns
-      .filter((c) => c.columnType !== "OUTPUT")
+      .filter((c) => c.columnType !== "TARGET")
       .reduce((acc, val) => {
         const matchingOptions = run.options.filter(
           (o) => o.columnId === val.id,
@@ -82,73 +80,49 @@ export default function Options({
 
   return (
     <>
-      <form onSubmit={addOptions} className="w-full max-w-full">
+      <form onSubmit={addOptions} className="w-full max-w-full mb-4">
         <Tabs defaultValue="manual">
-          <TabsList>
-            <TabsTrigger value="manual">{t("manual")}</TabsTrigger>
-            <TabsTrigger value="csvImport">{t("csvImport")}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="manual">
-            <Tabs defaultValue={String(columns[0]?.id || "")}>
-              <TabsList>
+          <Tabs.List>
+            <Tabs.Tab value="manual">{t("manual")}</Tabs.Tab>
+            <Tabs.Tab value="csvImport">{t("csvImport")}</Tabs.Tab>
+          </Tabs.List>
+
+          <Tabs.Panel value="manual">
+            <Tabs defaultValue={String(columns[0]?.id || "")} className="mt-2">
+              <Tabs.List>
                 {columns.map((col) => (
-                  <TabsTrigger key={col.id} value={String(col.id)}>
+                  <Tabs.Tab key={col.id} value={String(col.id)}>
                     {col.name}
-                  </TabsTrigger>
+                  </Tabs.Tab>
                 ))}
-              </TabsList>
+              </Tabs.List>
               {columns.map((col) => (
-                <TabsContent key={col.id} value={String(col.id)}>
+                <Tabs.Panel key={col.id} value={String(col.id)}>
                   <Textarea
                     value={options[col.id]?.join("\n") || ""}
                     onChange={(e) => updateOptions(e.target.value, col.id)}
                     placeholder={t("optionsPlaceholder")}
                     rows={10}
-                    className="font-mono"
+                    className="font-mono mt-4"
                   />
-                </TabsContent>
+                </Tabs.Panel>
               ))}
             </Tabs>
-          </TabsContent>
-          <TabsContent value="csvImport">
+          </Tabs.Panel>
+          <Tabs.Panel value="csvImport">
             <CsvImport />
-          </TabsContent>
+          </Tabs.Panel>
         </Tabs>
 
-        <Button type="submit" className="mt-4">
-          <IconDeviceFloppy />
+        <Button
+          type="submit"
+          className="mt-4"
+          leftSection={<IconDeviceFloppy />}
+        >
           {t("save")}
         </Button>
       </form>
 
-      {/*}<div className="w-full overflow-auto shadow-md rounded-md p-4">
-        <Table containerClassName="max-h-96">
-          <TableHeader>
-            <TableRow>
-              {columns.map((c) => (
-                <TableHead className="font-semibold" key={c.id}>
-                  {c.name}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {Array(longestOptionsArray)
-              .fill(0)
-              .map((_, i) => i)
-              .map((i) => (
-                <TableRow key={i}>
-                  {columns.map((c) => (
-                    <TableCell key={c.id}>
-                      {campaign.options.filter((o) => o.columnId === c.id)[0]
-                        ?.values[i] || ""}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-          </TableBody>
-        </Table>
-      </div>*/}
       <SmilesGallery
         smiles={columns.reduce(
           (acc, val) => ({

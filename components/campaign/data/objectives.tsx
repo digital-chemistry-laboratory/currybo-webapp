@@ -4,28 +4,11 @@ import type { FormEvent } from "react";
 import {
   IconDeviceFloppy,
   IconEaseInOutControlPoints,
+  IconMathMax,
   IconMathMaxMin,
   IconPlus,
   IconTrash,
 } from "@tabler/icons-react";
-
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 import GeneralInput from "@/components/campaign/generalInput";
 
@@ -41,6 +24,7 @@ import type {
   CurryboInterface,
   ObjectivesKeys,
 } from "@/types/currybo-interface";
+import { ActionIcon, Alert, Button, Select, Table } from "@mantine/core";
 
 type Objective = CurryboInterface["objectives"];
 type ObjectiveType = keyof Objective["keys"];
@@ -56,17 +40,15 @@ export default function Objectives({
 }) {
   const t = useI18n();
 
-  const columns = run.columns.filter((c) => c.columnType === "OUTPUT");
+  const columns = run.columns.filter((c) => c.columnType === "TARGET");
 
   const [open, setOpen] = useState<boolean>(false);
   const [objective, setObjective] = useState<string | number | boolean>("");
   const [objectives, setObjectives] = useState<ObjectiveParams[]>([]);
-  const [objectiveType, setObjectiveType] = useState<ObjectiveType | undefined>(
-    undefined,
+  const [objectiveType, setObjectiveType] = useState<ObjectiveType | null>(
+    null,
   );
-  const [column, setColumn] = useState<string>(
-    String(columns[0]?.id) ?? String(0),
-  );
+  const [column, setColumn] = useState<string | null>(null);
 
   const trpc = useTRPC();
   const objectiveAdder = useMutation(trpc.addObjective.mutationOptions());
@@ -92,6 +74,7 @@ export default function Objectives({
     e.preventDefault();
 
     if (!column || !objectiveType) return;
+    if (objectives.map((o) => o.option).includes(objectiveType)) return;
 
     setObjectives([
       ...objectives,
@@ -146,36 +129,28 @@ export default function Objectives({
       <form className="flex gap-4 items-center" onSubmit={addOption}>
         <Select
           value={column}
-          onValueChange={(v) => setColumn(v)}
+          onChange={(v) => setColumn(v)}
           disabled={objectives.length > 0}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder={t("selectColumn")} />
-          </SelectTrigger>
-          <SelectContent>
-            {columns.map((col, i) => (
-              <SelectItem value={String(col.id)} key={i}>
-                {col.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          placeholder={t("selectColumn")}
+          data={columns.map((col) => ({
+            label: col.name,
+            value: String(col.id),
+          }))}
+        />
 
         <Select
           value={objectiveType}
-          onValueChange={(v: ObjectiveType) => setObjectiveType(v)}
-        >
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder={t("objectivesPlaceholder")} />
-          </SelectTrigger>
-          <SelectContent>
-            {getKeys(options).map((option, i) => (
-              <SelectItem value={option} key={i}>
-                {t(option)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          onChange={(v) => {
+            const val = v as ObjectiveType | null;
+            if (!val) return;
+            setObjectiveType(val);
+          }}
+          placeholder={t("objectivesPlaceholder")}
+          data={getKeys(options).map((o) => ({
+            value: o,
+            label: t(o),
+          }))}
+        />
 
         <div className="flex-1">
           {objectiveType && (
@@ -200,79 +175,80 @@ export default function Objectives({
       </form>
 
       {objectives.length > 0 && (
-        <Alert>
-          <IconEaseInOutControlPoints />
-          <AlertTitle>
-            {t("stagingChanges", {
-              column: columns?.find((c) => String(c.id) === column)?.name || "",
-            })}
-          </AlertTitle>
-          <AlertDescription>
-            <p>{t("submitOrDelete")}</p>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="font-semibold">{t("option")}</TableHead>
-                  <TableHead className="font-semibold">{t("value")}</TableHead>
-                  <TableHead className="text-right" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {objectives.map((o, i) => (
-                  <TableRow key={i}>
-                    <TableCell>{t(o.option)}</TableCell>
-                    <TableCell>{String(o.value)}</TableCell>
-                    <TableCell className="text-right">
-                      <button
-                        onClick={() => removeOption(o.option)}
-                        className="bg-transparent hover:bg-red-100 p-1 rounded-md"
-                      >
-                        <IconTrash className="text-red-600" size={20} />
-                      </button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+        <Alert
+          icon={<IconEaseInOutControlPoints />}
+          title={t("stagingChanges", {
+            column: columns?.find((c) => String(c.id) === column)?.name || "",
+          })}
+          className="mt-4"
+        >
+          <p>{t("submitOrDelete")}</p>
+          <Table>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th className="font-semibold">{t("option")}</Table.Th>
+                <Table.Th className="font-semibold">{t("value")}</Table.Th>
+                <Table.Th className="text-right" />
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {objectives.map((o, i) => (
+                <Table.Tr key={i}>
+                  <Table.Td>{t(o.option)}</Table.Td>
+                  <Table.Td>{String(o.value)}</Table.Td>
+                  <Table.Td className="text-right">
+                    <ActionIcon
+                      variant="transparent"
+                      onClick={() => removeOption(o.option)}
+                      color="red"
+                    >
+                      <IconTrash />
+                    </ActionIcon>
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
 
-            <Button onClick={handleSubmit}>
-              <IconDeviceFloppy />
-              {t("save")}
-            </Button>
-          </AlertDescription>
+          <Button onClick={handleSubmit}>
+            <IconDeviceFloppy />
+            {t("save")}
+          </Button>
         </Alert>
       )}
 
       {run.objectives.map((obj, i) => (
-        <Alert key={i}>
-          <IconMathMaxMin />
-          <AlertTitle className="flex justify-between">
-            {columns.find((c) => c.id === obj.columnId)?.name ?? ""}
-            <button
-              className="bg-transparent hover:bg-red-100 p-1 rounded-md"
-              onClick={() => removeObjective(obj.columnId, i)}
-            >
-              <IconTrash className="text-red-600" size={20} />
-            </button>
-          </AlertTitle>
-          <AlertDescription>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="font-semibold">{t("option")}</TableHead>
-                  <TableHead className="font-semibold">{t("value")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {obj.params.map((o, j) => (
-                  <TableRow key={j}>
-                    <TableCell>{t(o.option)}</TableCell>
-                    <TableCell>{String(o.value)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </AlertDescription>
+        <Alert
+          className="mt-4"
+          key={i}
+          icon={<IconMathMaxMin />}
+          title={columns.find((c) => c.id === obj.columnId)?.name ?? ""}
+        >
+          <Table>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th className="font-semibold">{t("option")}</Table.Th>
+                <Table.Th className="font-semibold">{t("value")}</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {obj.params.map((o, j) => (
+                <Table.Tr key={j}>
+                  <Table.Td>{t(o.option)}</Table.Td>
+                  <Table.Td>{String(o.value)}</Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+
+          <Button
+            onClick={() => removeObjective(obj.columnId, i)}
+            color="red"
+            variant="light"
+            leftSection={<IconTrash />}
+          >
+            {t("deleteObjective")}
+          </Button>
         </Alert>
       ))}
     </>

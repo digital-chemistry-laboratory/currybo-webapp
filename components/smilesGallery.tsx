@@ -4,9 +4,17 @@ interface Smiles {
   [key: string]: string[];
 }
 
-export default function SmilesGallery({ smiles }: { smiles: Smiles }) {
+export default function SmilesGallery({
+  smiles,
+  className = "",
+}: {
+  smiles: Smiles;
+  className?: string;
+}) {
   return (
-    <div className="flex gap-1 overflow-x-auto flex-nowrap h-max">
+    <div
+      className={`${className} flex gap-1 overflow-x-auto flex-nowrap h-max`}
+    >
       {getKeys(smiles).map((k, i) => (
         <div
           className="bg-neutral-200 dark:bg-neutral-800 p-2 rounded-md h-max"

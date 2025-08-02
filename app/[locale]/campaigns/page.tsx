@@ -6,8 +6,6 @@ import { IconArrowRight, IconSearch } from "@tabler/icons-react";
 
 import { useI18n } from "@/locales/client";
 
-import { Input } from "@/components/ui/input";
-
 import useDebouncedState from "@/hooks/useDebouncedState";
 
 import CampaignDialog from "@/components/campaign/campaignDialog";
@@ -15,18 +13,33 @@ import { Card } from "@/components/docs/cards";
 
 import { useTRPC } from "@/trpc/client";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { Prisma } from "@prisma/client";
+import { useSession } from "next-auth/react";
+import { TextInput } from "@mantine/core";
 
-import type { Campaign } from "@/types/types";
+type CampaignWithOwner = Prisma.CampaignGetPayload<{
+  include: {
+    owner: {
+      select: {
+        firstName: true;
+        lastName: true;
+        email: true;
+      };
+    };
+  };
+}>;
 
 export default function Campaigns() {
   const [query, setQuery] = useDebouncedState("", 200);
-  const [filtered, setFiltered] = useState<Campaign[]>([]);
+  const [filtered, setFiltered] = useState<CampaignWithOwner[]>([]);
   const t = useI18n();
 
   const trpc = useTRPC();
   const { data: campaigns, refetch } = useQuery(
     trpc.getCampaigns.queryOptions(),
   );
+
+  const { data: session } = useSession();
 
   useEffect(() => {
     if (!campaigns) return;
@@ -44,7 +57,7 @@ export default function Campaigns() {
   }, [query, setFiltered, campaigns]);
 
   return (
-    <div className="w-full max-w-[1200px] p-6 mx-auto">
+    <div className="w-full max-w-[1200px] p-6 mx-auto mt-8">
       <h1 className="font-black text-3xl lg:text-5xl">
         {t("campaignSelection")}
       </h1>
@@ -53,18 +66,14 @@ export default function Campaigns() {
         <CampaignDialog refetch={refetch} />
       </div>
 
-      <div className="flex gap-4 items-center relative">
-        <IconSearch
-          className="absolute left-3 flex items-center pointer-events-none"
-          size={20}
-        />
-        <Input
-          defaultValue={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("search")}
-          className="my-4 text-lg pl-10"
-        />
-      </div>
+      <TextInput
+        defaultValue={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t("search")}
+        className="w-full"
+        size="lg"
+        leftSection={<IconSearch />}
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-16">
         {filtered.map((c, i) => (
@@ -72,6 +81,11 @@ export default function Campaigns() {
             title={c.name}
             href={`/campaigns/${c.id}`}
             icon={<IconArrowRight />}
+            description={
+              c.owner.email === session?.user?.email
+                ? undefined
+                : t("by", { name: `${c.owner.firstName} ${c.owner.lastName}` })
+            }
             key={i}
           />
         ))}

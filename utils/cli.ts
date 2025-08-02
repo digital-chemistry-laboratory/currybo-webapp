@@ -21,7 +21,7 @@ export function getCommand(
   const getDataKeyval = (t: ColumnType) =>
     run.columns
       .filter((c) => c.columnType === t)
-      .map((c) => `name=${c.name},type=${c.dataType.toLowerCase()}`)
+      .map((c) => `"name=${c.name},type=${c.dataType.toLowerCase()}"`)
       .join(" ");
 
   const getObjectiveParams = (o: Objective) =>
@@ -29,18 +29,18 @@ export function getCommand(
   const getObjectives = () =>
     run.objectives
       .map((o: Objective) =>
-        `name=${run.columns.find((c) => c.id === o.columnId)?.name || ""},${getObjectiveParams(o)}`
+        `"name=${run.columns.find((c) => c.id === o.columnId)?.name || ""},${getObjectiveParams(o)}"`
           .replace("=true", "=True")
           .replace("=false", "=False"),
       )
       .join(" ");
 
   const data = filePath
-    ? `--data ${filePath.data} --options ${filePath.options}`
-    : "--data [your-data-file.csv] --options [your-options-file.csv]";
-  const substrates = `${config["w-columns"]["arg"]} ${getDataKeyval("SUBSTRATE")}`;
-  const conditions = `${config["input"]["arg"]} ${getDataKeyval("CONDITION")}`;
-  const outputs = `${config["output"]["arg"]} ${getDataKeyval("OUTPUT")}`;
+    ? `--measurements ${filePath.data} --options ${filePath.options}`
+    : "--measurements [your-data-file.csv] --options [your-options-file.csv]";
+  const substrates = `${config["substrates"]["arg"]} ${getDataKeyval("SUBSTRATE")}`;
+  const conditions = `${config["conditions"]["arg"]} ${getDataKeyval("CONDITION")}`;
+  const outputs = `${config["targets"]["arg"]} ${getDataKeyval("TARGET")}`;
   const objectives = `${config["objectives"]["arg"]} ${getObjectives()}`;
 
   const options = getKeys(params)
@@ -61,7 +61,7 @@ export function getCommand(
           if (typeof params[key] !== "object") return params[key];
           const p = params[key] as object;
           return getKeys(p)
-            .map((k) => `${String(k)}=${p[k]}`)
+            .map((k) => `"${String(k)}=${p[k]}"`)
             .join(",") as string;
         }
         return "";
@@ -78,5 +78,5 @@ ${substrates} \\
 ${conditions} \\
 ${outputs} \\
 ${objectives} \\
-${options}${json ? " --json" : ""}`;
+${options}`;
 }

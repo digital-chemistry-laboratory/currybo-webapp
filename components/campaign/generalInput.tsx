@@ -13,7 +13,10 @@ export default function GeneralInput({
   ...params
 }: {
   value: string | number | boolean | null | undefined | KeyVal;
-  onChange(v: string | number | boolean | null | undefined | KeyVal): void;
+  onChange(
+    v: string | number | boolean | null | undefined | KeyVal,
+    isObject?: boolean,
+  ): void;
   comp: string;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & {
     docs?: string;

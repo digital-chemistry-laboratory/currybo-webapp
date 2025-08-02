@@ -80,10 +80,11 @@ model Column {
 enum DataType {
   SMILES
   SCALAR
+  ARRAY
 }
 
 enum ColumnType {
   SUBSTRATE
   CONDITION
-  OUTPUT
+  TARGET
 }

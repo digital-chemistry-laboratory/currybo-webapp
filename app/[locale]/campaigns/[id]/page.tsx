@@ -12,10 +12,11 @@ import DataManager from "@/components/campaign/dataManager";
 import ParametersManager from "@/components/campaign/parametersManager";
 import ResultsDisplay from "@/components/campaign/results/resultsDisplay";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-
 import { Button } from "@/components/ui/button";
 import { CampaignWithRunsAndColumns } from "@/types/types";
+import { useSession } from "next-auth/react";
+import { Tabs } from "@mantine/core";
+import { EditRunName } from "@/components/campaign/editRunName";
 
 export default function Campaign({
   params,
@@ -35,6 +36,8 @@ export default function Campaign({
 
   const [run, setRun] = useState<string | null>(null);
   const previousCampaign = useRef<CampaignWithRunsAndColumns | null>(null);
+
+  const { data: session } = useSession();
 
   const getParentRunName = (parentId: number) =>
     campaign?.runs.find((r) => r.id === parentId)?.name ?? "";
@@ -65,26 +68,31 @@ export default function Campaign({
 
   return (
     <div className="w-full max-w-[1200px] p-6 mx-auto">
-      <div className="flex gap-8 items-center">
+      <div className="flex gap-8 items-center mt-8">
         <h1 className="font-black text-3xl lg:text-5xl">{campaign.name}</h1>
-        <CampaignSettings campaign={campaign} refetch={refetch} />
+        {session?.user?.email === campaign.owner.email && (
+          <CampaignSettings campaign={campaign} refetch={refetch} />
+        )}
       </div>
 
       <Tabs
         value={run}
-        onValueChange={(v: string) => setRun(v)}
+        onChange={(v: string | null) => setRun(v)}
         className="mt-8"
       >
-        <TabsList>
+        <Tabs.List>
           {campaign.runs.map((run) => (
-            <TabsTrigger key={run.id} value={String(run.id)}>
+            <Tabs.Tab key={run.id} value={String(run.id)}>
               {run.name}
-            </TabsTrigger>
+            </Tabs.Tab>
           ))}
-        </TabsList>
+        </Tabs.List>
         {campaign.runs.map((run, i) => (
-          <TabsContent key={run.id} value={String(run.id)}>
-            <h2 className="font-semibold text-xl lg:text-3xl">{run.name}</h2>
+          <Tabs.Panel key={run.id} value={String(run.id)} className="mt-8">
+            <div className="gap-8 items-center flex">
+              <h2 className="font-semibold text-xl lg:text-3xl">{run.name}</h2>
+              <EditRunName runId={run.id} name={run.name} refetch={refetch} />
+            </div>
             {run.parentId !== null && (
               <p>{t("clonedData", { run: getParentRunName(run.parentId) })}</p>
             )}
@@ -96,6 +104,7 @@ export default function Campaign({
                     null
                   }
                   prevRunName={getParentRunName(run.parentId || 0)}
+                  refetch={refetch}
                 />
               </div>
             )}
@@ -117,7 +126,7 @@ export default function Campaign({
                 />
               )}
             </div>
-          </TabsContent>
+          </Tabs.Panel>
         ))}
       </Tabs>
     </div>

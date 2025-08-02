@@ -4,51 +4,52 @@
  */
 
 export interface CurryboInterface {
-  name:               string;
-  desc:               string;
-  dataset:            BatchSize;
-  data:               Data;
-  options:            Data;
-  "not-enhanced":     JSON;
-  input:              Input;
-  output:             Input;
-  "w-columns":        Input;
-  objectives:         Objectives;
-  seed:               BatchSize;
-  "initial-seed":     BatchSize;
-  budget:             BatchSize;
-  jobs:               BatchSize;
-  workers:            BatchSize;
-  samples:            BatchSize;
-  surrogate:          Acquisition;
-  kernel:             Acquisition;
-  likelihood:         Acquisition;
-  "x-utility":        Acquisition;
-  "w-utility":        Acquisition;
-  utility:            Acquisition;
-  acquisition:        Acquisition;
-  aggregation:        Acquisition;
+  name: string;
+  desc: string;
+  dataset: BatchSize;
+  measurements: Measurements;
+  options: Measurements;
+  "not-enhanced": JSON;
+  conditions: Conditions;
+  substrates: Conditions;
+  targets: Conditions;
+  objectives: Objectives;
+  seed: BatchSize;
+  "initial-seed": BatchSize;
+  budget: BatchSize;
+  jobs: BatchSize;
+  workers: BatchSize;
+  samples: BatchSize;
+  surrogate: Acquisition;
+  kernel: Acquisition;
+  likelihood: Acquisition;
+  "x-utility": Acquisition;
   "x-utility-kwargs": Acquisition;
+  "w-utility": Acquisition;
   "w-utility-kwargs": Acquisition;
-  "utility-kwargs":   Acquisition;
-  "batch-size":       BatchSize;
-  "batch-strategy":   Acquisition;
-  "qpo-num-samples":  BatchSize;
-  verbose:            JSON;
-  silent:             JSON;
-  json:               JSON;
+  utility: Acquisition;
+  "utility-kwargs": Acquisition;
+  acquisition: Acquisition;
+  aggregation: Acquisition;
+  "batch-size": BatchSize;
+  "batch-strategy": Acquisition;
+  "qpo-num-samples": BatchSize;
+  verbose: JSON;
+  silent: JSON;
+  json: JSON;
+  "output-dir": OutputDir;
 }
 
 export interface Acquisition {
-  arg:      string;
-  name:     string;
-  type:     Type;
-  help:     string;
-  default:  string;
+  arg: string;
+  name: string;
+  type: Type;
+  help: string;
+  default: string;
   choices?: string[];
-  comp:     Comp;
+  comp: Comp;
   advanced: boolean;
-  docs?:    string;
+  docs?: string;
 }
 
 export enum Comp {
@@ -61,69 +62,81 @@ export enum Type {
 }
 
 export interface BatchSize {
-  arg:        string;
-  name:       string;
-  type?:      string;
-  help:       string;
-  default?:   number;
-  comp:       string;
-  advanced?:  boolean;
-  docs?:      string;
-  omit_web?:  boolean;
+  arg: string;
+  name: string;
+  type?: string;
+  help: string;
+  default?: number;
+  comp: string;
+  advanced?: boolean;
+  docs?: string;
+  omit_web?: boolean;
   omit_core?: boolean;
-  choices?:   string[];
-  nargs?:     string;
-  omit_bm?:   boolean;
+  choices?: string[];
+  nargs?: string;
+  omit_bm?: boolean;
 }
 
-export interface Data {
-  arg:  string;
+export interface Conditions {
+  arg: string;
   name: string;
   help: string;
-  type: Type;
-  comp: string;
-}
-
-export interface Input {
-  arg:     string;
-  name:    string;
-  help:    string;
   default: any[];
-  nargs:   string;
-  comp:    Comp;
-  keys:    InputKeys;
+  nargs: string;
+  comp: Comp;
+  omit_bm: boolean;
+  keys: ConditionsKeys;
 }
 
-export interface InputKeys {
+export interface ConditionsKeys {
   name: string;
   type: string;
 }
 
 export interface JSON {
-  arg:        string;
-  name:       string;
-  help:       string;
-  action:     string;
-  default:    boolean;
-  omit_web:   boolean;
+  arg: string;
+  name: string;
+  help: string;
+  action: string;
+  default: boolean;
   omit_core?: boolean;
-  comp?:      string;
-  omit_bm?:   boolean;
+  omit_web: boolean;
+  omit_bm?: boolean;
+  comp?: string;
+}
+
+export interface Measurements {
+  arg: string;
+  name: string;
+  help: string;
+  type: Type;
+  comp: string;
+  omit_bm?: boolean;
 }
 
 export interface Objectives {
-  arg:     string;
-  name:    string;
-  help:    string;
+  arg: string;
+  name: string;
+  help: string;
   defalut: any[];
-  nargs:   string;
-  comp:    Comp;
-  keys:    ObjectivesKeys;
+  nargs: string;
+  comp: Comp;
+  keys: ObjectivesKeys;
 }
 
 export interface ObjectivesKeys {
+  rel_threshold: string;
   abs_threshold: string;
-  upper_bound:   string;
-  lower_bound:   string;
-  maximize:      string;
+  upper_bound: string;
+  lower_bound: string;
+  maximize: string;
+}
+
+export interface OutputDir {
+  arg: string;
+  name: string;
+  help: string;
+  default: string;
+  omit_web: boolean;
+  omit_core: boolean;
 }

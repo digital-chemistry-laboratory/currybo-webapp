@@ -25,10 +25,11 @@ import { getKeys } from "@/utils/helpers";
 import { getFilePath } from "@/utils/fs";
 
 import { promisify } from "util";
+import { EditRunName } from "@/components/campaign/editRunName";
 const exec = promisify(require("child_process").exec);
 
-export const dataTypes = ["SMILES", "SCALAR"] as const;
-export const columnTypes = ["SUBSTRATE", "CONDITION", "OUTPUT"] as const;
+export const dataTypes = ["SMILES", "SCALAR", "ARRAY"] as const;
+export const columnTypes = ["SUBSTRATE", "CONDITION", "TARGET"] as const;
 
 const getCurryboInterface = async () => {
   const curryboInterface = fs.readFileSync("currybo/interface.toml", "utf8");
@@ -41,7 +42,27 @@ export const appRouter = createTRPCRouter({
 
     return await prisma.campaign.findMany({
       where: {
-        email: ctx.session?.user?.email || "",
+        OR: [
+          {
+            email: ctx.session?.user?.email || "",
+          },
+          {
+            users: {
+              some: {
+                email: ctx.session?.user?.email || "",
+              },
+            },
+          },
+        ],
+      },
+      include: {
+        owner: {
+          select: {
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
       },
     });
   }),
@@ -64,6 +85,22 @@ export const appRouter = createTRPCRouter({
               columns: true,
             },
             orderBy: { id: "asc" },
+          },
+          users: {
+            include: {
+              user: {
+                select: {
+                  firstName: true,
+                  lastName: true,
+                  email: true,
+                },
+              },
+            },
+          },
+          owner: {
+            select: {
+              email: true,
+            },
           },
         },
       });
@@ -110,6 +147,186 @@ export const appRouter = createTRPCRouter({
       );
 
       return campaign;
+    }),
+  editCampaign: baseProcedure
+    .input(
+      z.object({
+        id: z.number().gt(0).int(),
+        name: z.string().nonempty(),
+      }),
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { id, name } = input;
+
+      const campaign = await prisma.campaign.findUnique({
+        where: {
+          id,
+        },
+      });
+
+      if (!campaign)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "This campaign was not found",
+        });
+
+      authorizeCampaign(campaign, ctx.session, true);
+
+      await prisma.campaign.update({
+        where: {
+          id,
+        },
+        data: {
+          name,
+        },
+      });
+
+      return {
+        status: "OK",
+      };
+    }),
+  addUser: baseProcedure
+    .input(
+      z.object({
+        campaignId: z.number().gt(0),
+        email: z.string().email(),
+      }),
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { campaignId, email } = input;
+
+      const campaign = await prisma.campaign.findUnique({
+        where: {
+          id: campaignId,
+        },
+        include: {
+          users: true,
+        },
+      });
+
+      if (!campaign)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "This campaign was not found",
+        });
+
+      authorizeCampaign(campaign, ctx.session, true);
+
+      if (campaign.users.map((u) => u.email).includes(email))
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "This user is already allowed to access this campagin",
+        });
+
+      const user = await prisma.user.findUnique({
+        where: {
+          email,
+        },
+      });
+
+      if (!user)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message:
+            "This user was not found. They have to log in first in order to get added to a campaign",
+        });
+
+      await prisma.usersOnCampaigns.create({
+        data: {
+          email,
+          campaignId,
+        },
+      });
+
+      return {
+        status: "OK",
+      };
+    }),
+  deleteUser: baseProcedure
+    .input(
+      z.object({
+        campaignId: z.number().gt(0),
+        email: z.string().email(),
+      }),
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { campaignId, email } = input;
+
+      const campaign = await prisma.campaign.findUnique({
+        where: {
+          id: campaignId,
+        },
+        include: {
+          users: true,
+        },
+      });
+
+      if (!campaign)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "This campaign was not found",
+        });
+
+      authorizeCampaign(campaign, ctx.session, true);
+
+      if (!campaign.users.map((u) => u.email).includes(email))
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "This user is not part of this campaign",
+        });
+
+      await prisma.usersOnCampaigns.delete({
+        where: {
+          email_campaignId: {
+            email,
+            campaignId,
+          },
+        },
+      });
+
+      return {
+        status: "OK",
+      };
+    }),
+  editRunName: baseProcedure
+    .input(
+      z.object({
+        runId: z.number().positive(),
+        name: z.string().nonempty(),
+      }),
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { runId, name } = input;
+
+      const run = await prisma.run.findUnique({
+        where: {
+          id: runId,
+        },
+        include: {
+          campaign: true,
+        },
+      });
+
+      if (!run)
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "This run was not found",
+        });
+
+      authorizeCampaign(run.campaign, ctx.session, false);
+
+      await prisma.run.update({
+        where: {
+          id: runId,
+        },
+        data: {
+          name,
+        },
+      });
+
+      return {
+        status: "OK",
+      };
     }),
   deleteCampaign: baseProcedure
     .input(

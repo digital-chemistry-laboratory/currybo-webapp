@@ -1,5 +1,5 @@
 import { providerMap } from "@/lib/auth";
-import { signIn } from "next-auth/react";
+import { signIn } from "@/lib/auth";
 import { AuthError } from "next-auth";
 
 import { IconBrandGoogleFilled, IconLock, IconX } from "@tabler/icons-react";

@@ -9,18 +9,11 @@ import {
   IconDownload,
   IconLoader2,
   IconPlayerPlay,
+  IconTerminal,
+  IconTool,
 } from "@tabler/icons-react";
 
 import GeneralInput from "@/components/campaign/generalInput";
-
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 
 import { useI18n } from "@/locales/client";
 
@@ -34,18 +27,19 @@ import { getCommand } from "@/utils/cli";
 import type { RunWithColumns } from "@/types/types";
 import type { CurryboInterface } from "@/types/currybo-interface";
 import { getKeys } from "@/utils/helpers";
+import { Accordion, Alert, Button } from "@mantine/core";
 
 export type ReducedCurryboInterface = Omit<
   CurryboInterface,
   | "name"
   | "desc"
-  | "input"
+  | "conditions"
   | "objectives"
-  | "w-columns"
+  | "substrates"
   | "dataset"
-  | "data"
+  | "measurements"
   | "options"
-  | "output"
+  | "targets"
   | "verbose"
   | "json"
 >;
@@ -66,13 +60,13 @@ export default function ParametersManager({
   const {
     name,
     desc,
-    input,
+    conditions,
     objectives,
-    "w-columns": w_columns,
+    substrates,
     dataset,
-    data,
+    measurements,
     options,
-    output,
+    targets,
     verbose,
     json,
     ...tmp
@@ -90,10 +84,18 @@ export default function ParametersManager({
       return { ...acc, [val]: tmp[k] };
     }, {}) as ReducedCurryboInterface;
 
+  const getInitialValue = (obj: {
+    comp?: string;
+    default?: string | number | boolean;
+  }) => {
+    if ("comp" in obj && obj.comp === "keyval") return {};
+    return String(obj.default) ?? {};
+  };
+
   const initialObj = getKeys(reducedInterface).reduce(
     (acc, val) => ({
       ...acc,
-      [val]: String(reducedInterface[val].default) ?? {},
+      [val]: getInitialValue(reducedInterface[val]),
     }),
     {},
   ) as ReducedCurryboInterfaceKeys;
@@ -110,8 +112,12 @@ export default function ParametersManager({
   const trpc = useTRPC();
   const runner = useMutation(trpc.runBO.mutationOptions());
 
-  const onChange = (key: string, val: string | number) => {
-    const n = { ...params, [key]: String(val) };
+  const onChange = (
+    key: string,
+    val: string | number,
+    isObject: boolean = false,
+  ) => {
+    const n = { ...params, [key]: isObject ? val : String(val) };
     setParams(n);
   };
 
@@ -135,7 +141,7 @@ export default function ParametersManager({
 
   return (
     <div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 my-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 my-4">
         {getKeys(initialObj)
           .filter((key) =>
             "advanced" in reducedInterface[key]
@@ -147,7 +153,9 @@ export default function ParametersManager({
             <div className="py-4" key={key}>
               <GeneralInput
                 value={params[key]}
-                onChange={(val: string | number) => onChange(key, val)}
+                onChange={(val: string | number, isObject?: boolean) =>
+                  onChange(key, val, isObject)
+                }
                 comp={
                   "comp" in reducedInterface[key]
                     ? (reducedInterface[key].comp as string)
@@ -160,11 +168,13 @@ export default function ParametersManager({
           ))}
       </div>
 
-      <Accordion type="single" collapsible>
-        <AccordionItem value="advanced-options">
-          <AccordionTrigger>{t("advancedOptions")}</AccordionTrigger>
-          <AccordionContent>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 my-8">
+      <Accordion className="my-4" multiple>
+        <Accordion.Item value="advanced-options">
+          <Accordion.Control icon={<IconTool />}>
+            {t("advancedOptions")}
+          </Accordion.Control>
+          <Accordion.Panel>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-8 my-8">
               {getKeys(initialObj)
                 .filter((key) =>
                   "advanced" in reducedInterface[key]
@@ -174,7 +184,9 @@ export default function ParametersManager({
                 .map((key) => (
                   <GeneralInput
                     value={params[key]}
-                    onChange={(val: string | number) => onChange(key, val)}
+                    onChange={(val: string | number, isObject?: boolean) =>
+                      onChange(key, val, isObject)
+                    }
                     comp={
                       "comp" in reducedInterface[key]
                         ? (reducedInterface[key].comp as string)
@@ -186,58 +198,76 @@ export default function ParametersManager({
                   />
                 ))}
             </div>
-          </AccordionContent>
-        </AccordionItem>
+          </Accordion.Panel>
+        </Accordion.Item>
+        <Accordion.Item value="command">
+          <Accordion.Control icon={<IconTerminal />}>
+            {t("showCommand")}
+          </Accordion.Control>
+          <Accordion.Panel>
+            <div className="rounded-md border p-4 mb-8 font-mono flex justify-between items-start gap-2">
+              <code className="flex-none">$</code>
+              <pre className="block whitespace-pre-wrap flex-1">
+                {getCommand(curryboInterface, params, run)}
+              </pre>
+              <button
+                className="text-neutral-400 hover:text-black flex-none"
+                onClick={() => {
+                  setCopied(true);
+                  navigator.clipboard.writeText(
+                    `${getCommand(curryboInterface, params, run)}`,
+                  );
+                }}
+              >
+                {copied ? <IconCheck /> : <IconCopy />}
+              </button>
+            </div>
+          </Accordion.Panel>
+        </Accordion.Item>
       </Accordion>
 
-      <div className="rounded-md border p-4 mb-8 font-mono flex justify-between items-start gap-2">
-        <code className="flex-none">$</code>
-        <pre className="block whitespace-pre-wrap flex-1">
-          {getCommand(curryboInterface, params, run)}
-        </pre>
-        <button
-          className="text-neutral-400 hover:text-black flex-none"
-          onClick={() => {
-            setCopied(true);
-            navigator.clipboard.writeText(
-              `${getCommand(curryboInterface, params, run)}`,
-            );
-          }}
-        >
-          {copied ? <IconCheck /> : <IconCopy />}
-        </button>
-      </div>
-
       {error && (
-        <Alert className="bg-red-600 text-white my-4 whitespace-pre-wrap font-mono">
-          <IconBug />
-          <AlertTitle>{error.data?.code || ""}</AlertTitle>
-          <AlertDescription className="text-white">
-            {error.message}
-          </AlertDescription>
+        <Alert
+          icon={<IconBug />}
+          title={error.data?.code ?? ""}
+          className="my-4 whitespace-pre-wrap font-mono"
+          color="red"
+          variant="filled"
+        >
+          {error.message}
         </Alert>
       )}
 
-      <div className="flex gap-4 items-center">
-        <Button onClick={runBO} disabled={loading}>
-          {loading ? (
-            <IconLoader2 className="animate-spin" />
-          ) : (
-            <IconPlayerPlay />
-          )}
+      <div className="flex gap-2 items-center">
+        <Button
+          onClick={runBO}
+          disabled={loading}
+          leftSection={<IconPlayerPlay />}
+          loading={loading}
+        >
           {t("runBO")}
         </Button>
-        <Button onClick={runBO} asChild variant="secondary">
-          <Link href={`/api/options/${run.id}`} target="_blank" download>
-            <IconDownload />
-            {t("downloadOptions")}
-          </Link>
+        <Button
+          onClick={runBO}
+          component={Link}
+          href={`/api/options/${run.id}`}
+          target="_blank"
+          download
+          leftSection={<IconDownload />}
+          variant="light"
+        >
+          {t("downloadOptions")}
         </Button>
-        <Button onClick={runBO} asChild variant="secondary">
-          <Link href={`/api/data/${run.id}`} target="_blank" download>
-            <IconDownload />
-            {t("downloadMeasurements")}
-          </Link>
+        <Button
+          onClick={runBO}
+          component={Link}
+          href={`/api/data/${run.id}`}
+          target="_blank"
+          download
+          leftSection={<IconDownload />}
+          variant="light"
+        >
+          {t("downloadMeasurements")}
         </Button>
       </div>
     </div>

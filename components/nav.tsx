@@ -104,7 +104,7 @@ export default function Nav() {
             <ul>
               {navItems.map((item) => (
                 <li
-                  className={`text-md font-medium mr-8 inline-block pb-1 no-underline ${item.isActive ? "border-b-2 border-amber-600 text-amber-600" : ""}`}
+                  className={`text-md font-medium mr-8 inline-block pb-1 no-underline ${item.isActive ? "border-b-2 border-orange-600 text-orange-600" : ""}`}
                   key={item.uri}
                 >
                   <Link href={item.uri}>

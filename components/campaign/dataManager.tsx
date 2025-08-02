@@ -9,15 +9,6 @@ import {
   IconTable,
 } from "@tabler/icons-react";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-
 import Columns from "@/components/campaign/data/columns";
 import Options from "@/components/campaign/data/options";
 import Measurements from "@/components/campaign/data/measurements";
@@ -27,6 +18,7 @@ import type { RunWithColumns } from "@/types/types";
 import type { CurryboInterface } from "@/types/currybo-interface";
 import Stepper from "./stepper";
 import { useI18n } from "@/locales/client";
+import { Modal } from "@mantine/core";
 
 interface ButtonType {
   icon: ReactNode;
@@ -111,21 +103,24 @@ function DataModal({ b }: { b: ButtonType }) {
   const [open, setOpen] = useState<boolean>(false);
 
   return (
-    <Dialog open={open} onOpenChange={() => setOpen(!open)}>
-      <DialogTrigger asChild={true}>
-        <button className="w-48 h-48 flex flex-col gap-2 items-center justify-center bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-md p-4 disabled:text-neutral-400">
-          {b.icon}
-          {b.iconLabel}
-        </button>
-      </DialogTrigger>
-      <DialogContent className="max-w-[900px]!">
-        <DialogHeader>
-          <DialogTitle>{b.title}</DialogTitle>
-          <DialogDescription>{b.desc}</DialogDescription>
-        </DialogHeader>
+    <>
+      <button
+        className="w-48 h-48 flex flex-col gap-2 items-center justify-center bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-md p-4 disabled:text-neutral-400"
+        onClick={() => setOpen(true)}
+      >
+        {b.icon}
+        {b.iconLabel}
+      </button>
 
+      <Modal
+        opened={open}
+        onClose={() => setOpen(!open)}
+        title={b.title}
+        size={1200}
+      >
+        <p className="text-sm mb-4">{b.desc}</p>
         {b.child}
-      </DialogContent>
-    </Dialog>
+      </Modal>
+    </>
   );
 }

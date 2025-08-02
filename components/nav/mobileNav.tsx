@@ -43,7 +43,7 @@ export default function MobileNav({ navItems }: { navItems: NavItem[] }) {
             <Link
               href={item.uri}
               key={item.uri}
-              className={`block border-x-0 border-b border-t-0 border-solid border-stone-300 py-4 text-xl no-underline dark:border-stone-600 ${item.isActive ? "font-semibold text-amber-600" : "font-medium text-black dark:text-[#e5e7eb]"}`}
+              className={`block border-x-0 border-b border-t-0 border-solid border-stone-300 py-4 text-xl no-underline dark:border-stone-600 ${item.isActive ? "font-semibold text-orange-600" : "font-medium text-black dark:text-[#e5e7eb]"}`}
             >
               {item.title}
             </Link>

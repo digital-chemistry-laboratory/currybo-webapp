@@ -1,14 +1,21 @@
-import type { RunWithColumns } from "@/types/types";
-import type { CurryboInterface } from "@/types/currybo-interface";
-import { defineStepper } from "@/components/ui/stepper";
+import { useState } from "react";
+
+import { Stepper, Group, Button } from "@mantine/core";
+
 import { useI18n } from "@/locales/client";
+
+// import { defineStepper } from "@/components/ui/stepper";
+// import { Button } from "../ui/button";
+
 import Columns from "./data/columns";
-import { Button } from "../ui/button";
 import Options from "./data/options";
 import Measurements from "./data/measurements";
 import Objectives from "./data/objectives";
 
-export default function Stepper({
+import type { RunWithColumns } from "@/types/types";
+import type { CurryboInterface } from "@/types/currybo-interface";
+
+export default function MyStepper({
   run,
   curryboInterface,
   refetch,
@@ -19,99 +26,70 @@ export default function Stepper({
 }) {
   const t = useI18n();
 
-  const { Stepper } = defineStepper(
-    {
-      id: "parameters",
-      title: t("defineColumns"),
-      description: t("defineColumnsDescription"),
-    },
-    {
-      id: "options",
-      title: t("defineOptions"),
-      description: t("defineOptionsDescription"),
-    },
-    {
-      id: "measurements",
-      title: t("defineMeasurements"),
-      description: t("defineMeasurementsDescription"),
-    },
-    {
-      id: "objectives",
-      title: t("defineObjectives"),
-      description: t("defineObjectivesDescription"),
-    },
-    { id: "done", title: t("done"), description: t("done") },
-  );
+  const [active, setActive] = useState<number>(0);
+
+  const disabled = (() => {
+    if (active === 0) return run.columns.length === 0;
+    if (active === 1) return run.options.length === 0;
+    if (active === 2) return run.measurements.length === 0;
+    if (active === 3) return run.objectives.length === 0;
+    return true;
+  })();
+
+  const prevStep = () =>
+    setActive((current) => (current > 0 ? current - 1 : current));
+  const nextStep = () => {
+    if (disabled) return;
+    setActive((current) => (current <= 4 ? current + 1 : current));
+  };
+
+  const panelClassName = "max-h-[30rem] overflow-y-auto p-4";
 
   return (
-    <Stepper.Provider className="space-y-4 border rounded-lg p-4">
-      {({ methods }) => (
-        <>
-          <Stepper.Navigation className="pb-4">
-            {methods.all.map((step, i) => (
-              <Stepper.Step
-                of={step.id}
-                onClick={() => methods.goTo(step.id)}
-                key={i}
-              >
-                <Stepper.Title className="font-semibold">
-                  {step.title}
-                </Stepper.Title>
-              </Stepper.Step>
-            ))}
-          </Stepper.Navigation>
-          <div className="my-8 h-max max-h-128 overflow-y-auto">
-            {methods.switch({
-              parameters: () => (
-                <div>
-                  <p className="mb-8">{t("defineColumnsDescription")}</p>
-                  <Columns run={run} refetch={refetch} />
-                </div>
-              ),
-              options: () => (
-                <div>
-                  <p className="mb-8">{t("defineOptionsDescription")}</p>
-                  <Options run={run} refetch={refetch} />
-                </div>
-              ),
-              measurements: () => (
-                <div>
-                  <p className="mb-8">{t("defineMeasurementsDescription")}</p>
-                  <Measurements run={run} refetch={refetch} />
-                </div>
-              ),
-              objectives: () => (
-                <div>
-                  <p className="mb-8">{t("defineObjectivesDescription")}</p>
-                  <Objectives
-                    run={run}
-                    refetch={refetch}
-                    curryboInterface={curryboInterface}
-                  />
-                </div>
-              ),
-              done: () => (
-                <div>
-                  <p>{t("done")}</p>
-                  <p>{t("doneDescription")}</p>
-                </div>
-              ),
-            })}
+    <>
+      <Stepper active={active} onStepClick={setActive}>
+        <Stepper.Step label={t("defineColumns")}>
+          <div className={panelClassName}>
+            <p className="mb-8">{t("defineColumnsDescription")}</p>
+            <Columns run={run} refetch={refetch} />
           </div>
-          <Stepper.Controls>
-            <Button
-              variant="secondary"
-              onClick={methods.prev}
-              disabled={methods.isFirst}
-            >
-              {t("previous")}
-            </Button>
-            <Button onClick={methods.next} disabled={methods.isLast}>
-              {t("next")}
-            </Button>
-          </Stepper.Controls>
-        </>
-      )}
-    </Stepper.Provider>
+        </Stepper.Step>
+        <Stepper.Step label={t("defineOptions")}>
+          <div className={panelClassName}>
+            <p className="mb-8">{t("defineOptionsDescription")}</p>
+            <Options run={run} refetch={refetch} />
+          </div>
+        </Stepper.Step>
+        <Stepper.Step label={t("defineMeasurements")}>
+          <div className={panelClassName}>
+            <p className="mb-8">{t("defineMeasurementsDescription")}</p>
+            <Measurements run={run} refetch={refetch} />
+          </div>
+        </Stepper.Step>
+        <Stepper.Step label={t("defineObjectives")}>
+          <div className={panelClassName}>
+            <p className="mb-8">{t("defineObjectivesDescription")}</p>
+            <Objectives
+              run={run}
+              refetch={refetch}
+              curryboInterface={curryboInterface}
+            />
+          </div>
+        </Stepper.Step>
+        <Stepper.Completed>
+          <p className="font-semibold my-2">{t("done")}</p>
+          <p className="mb-2">{t("doneDescription")}</p>
+        </Stepper.Completed>
+      </Stepper>
+
+      <Group justify="center" mt="xl" className="mb-24">
+        <Button variant="default" onClick={prevStep} disabled={active < 1}>
+          {t("previous")}
+        </Button>
+        <Button onClick={nextStep} disabled={disabled}>
+          {t("next")}
+        </Button>
+      </Group>
+    </>
   );
 }

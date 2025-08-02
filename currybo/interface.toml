@@ -27,69 +27,74 @@ desc = "Find general parameters in synthesis using Bayesian Optimization"
 #
 
 [dataset]
-arg = "--dataset"
+arg = "dataset"
 name = "Dataset"
-help = "Dataset set name"
+help = "Dataset name (as defined in `datasets/chemistry_datasets/presets.py`)"
 type = "str"
 choices = ["Denmark", "DenmarkMOBO", "Cernak", "Borylation", "Deoxyfluorination", "Doyle"]
 comp = "select"
 omit_core = true
 omit_web = true
 
-[data]
-arg = "--data"
-name = "Data"
-help = "Input data .csv file"
+[measurements]
+arg = "--measurements"
+name = "Measurements"
+help = "Measurements .csv file"
 type = "str"
 comp = "fileUpload"
+omit_bm = true
 
 [options]
 arg = "--options"
 name = "Options"
-help = "Options for w and x columns"
+help = "Options for substrate and condition columns"
 type = "str"
 comp = "fileUpload"
 
 [not-enhanced]
 arg = "--not-enhanced"
 name = "Not Enhanced"
-help = "Do not use enhanced data set. Defaults to False."
+help = "Do not use enhanced data set. Defaults to False. [Currently not implemented]"
 action = "store_true"
 default = false
 omit_web = true
 omit_core = true
+omit_bm = true
 comp = "boolean"
 
-[input]
-arg = "--input"
-name = "Input"
-help = "Input columns of data set, as keyval. Specify [name, type (smiles, scalar)]" 
+[conditions]
+arg = "--conditions"
+name = "Conditions"
+help = "Condition columns of data set, as keyval. Specify [name, type (smiles, scalar, array)], e.g. `name=Catalyst,type=smiles`" 
 default = []
 nargs = "+"
 comp = "keyval"
-[input.keys]
+omit_bm = true
+[conditions.keys]
 name = "string"
 type = "string"
 
-[output]
-arg = "--output"
-name = "Output"
-help = "Output columns of data set. Specify [name, type (smiles, scalar)]"
+[substrates]
+arg = "--substrates"
+name = "Substrates"
+help = "Substrate columns that should be evaulated for generality. Specify [name, type (smiles, scalar, array)], e.g. `name=Ketone,type=smiles`"
 default = []
 nargs = "+"
 comp = "keyval"
-[output.keys]
+omit_bm = true
+[substrates.keys]
 name = "string"
 type = "string"
 
-[w-columns]
-arg = "--w-columns"
-name = "W columns"
-help = "Data columns that should be evaulated for generality"
+[targets]
+arg = "--targets"
+name = "Targets"
+help = "Target columns of data set. Specify [name, type (scalar)], e.g. `name=Yield,type=scalar`"
 default = []
 nargs = "+"
 comp = "keyval"
-[w-columns.keys]
+omit_bm = true
+[targets.keys]
 name = "string"
 type = "string"
 
@@ -101,6 +106,7 @@ defalut = []
 nargs = "+"
 comp = "keyval"
 [objectives.keys]
+rel_threshold = "number"
 abs_threshold = "number"
 upper_bound = "number"
 lower_bound = "number"
@@ -152,7 +158,7 @@ omit_core = true
 arg = "--workers"
 name = "Workers"
 type = "int"
-help = "Number of cores to run jobs on."
+help = "Number of cores to run jobs on. [WARN] CurryBO already runs in parallel, so there's rarely a need to use this!"
 default = 1
 comp = "numberInput"
 omit_web = true
@@ -217,6 +223,15 @@ comp = "select"
 advanced = true
 docs = "/docs/currybo/acquisition"
 
+[x-utility-kwargs]
+arg = "--x-utility-kwargs"
+name = "X Utility Kwargs"
+type = "str"
+help = "Arguments to pass to the x utility, as a keyval string"
+default = ""
+comp = "keyval"
+advanced = true
+
 [w-utility]
 arg = "--w-utility"
 name = "W Utility"
@@ -228,6 +243,15 @@ comp = "select"
 advanced = true
 docs = "/docs/currybo/acquisition"
 
+[w-utility-kwargs]
+arg = "--w-utility-kwargs"
+name = "W Utility Kwargs"
+type = "str"
+help = "Arguments to pass to the w utility, as a keyval string"
+default = ""
+comp = "keyval"
+advanced = true
+
 [utility]
 arg = "--utility"
 name = "Utility"
@@ -238,6 +262,16 @@ choices = ["Random", "SimpleRegret", "UncertaintyUtility", "QuantileUtility", "Q
 comp = "select"
 advanced = true
 docs = "/docs/currybo/acquisition"
+
+[utility-kwargs]
+arg = "--utility-kwargs"
+name = "Utility Kwargs"
+type = "str"
+help = "Arguments to pass to the utility, as a keyval string"
+default = ""
+comp = "keyval"
+advanced = true
+
 
 [acquisition]
 arg = "--acquisition"
@@ -260,34 +294,6 @@ choices = ["Mean", "Sigmoid", "MSE", "Min"]
 comp = "select"
 advanced = false
 docs = "/docs/currybo/aggregation"
-
-[x-utility-kwargs]
-arg = "--x-utility-kwargs"
-name = "X Utility Kwargs"
-type = "str"
-help = "Arguments to pass to the x utility, as a keyval string"
-default = ""
-comp = "keyval"
-advanced = true
-
-[w-utility-kwargs]
-arg = "--w-utility-kwargs"
-name = "W Utility Kwargs"
-type = "str"
-help = "Arguments to pass to the w utility, as a keyval string"
-default = ""
-comp = "keyval"
-advanced = true
-
-[utility-kwargs]
-arg = "--utility-kwargs"
-name = "Utility Kwargs"
-type = "str"
-help = "Arguments to pass to the utility, as a keyval string"
-default = ""
-comp = "keyval"
-advanced = true
-
 
 #
 # BATCHED BO
@@ -336,11 +342,12 @@ help = "Verbose Output"
 action = "store_true"
 default = false
 omit_web = true
+omit_core = true
 
 [silent]
 arg = "--silent"
 name = "Silent"
-help = "Do not generate any output. Useful for benchmarking."
+help = "Do not generate any output. Useful for automated runs."
 action = "store_true"
 default = false
 omit_web = true
@@ -349,7 +356,21 @@ omit_bm = true
 [json]
 arg = "--json"
 name = "JSON"
-help = "Print Output in Machine-Readable JSON format"
+help = "Print Output in Machine-Readable JSON format. This is currently default anyway, so we omit it."
 action = "store_true"
 default = false
+omit_core = true
 omit_web = true
+omit_bm = true
+
+#
+# EVAL COMMANDS
+#
+
+[output-dir]
+arg = "--output-dir"
+name = "Output Directory"
+help = "Specify folder to output result files to"
+default = "."
+omit_web = true
+omit_core = true

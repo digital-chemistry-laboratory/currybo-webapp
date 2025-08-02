@@ -7,39 +7,15 @@ import { IconPlus, IconTable, IconTrash } from "@tabler/icons-react";
 
 import { useI18n } from "@/locales/client";
 
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
+import { Button, Select, Table, TextInput } from "@mantine/core";
 
 import { useTRPC } from "@/trpc/client";
 import { useMutation } from "@tanstack/react-query";
 
 import type { RunWithColumns, DataType, ColumnType } from "@/types/types";
 
-export const dataTypes = ["SMILES", "SCALAR"] as const;
-export const columnTypes = ["SUBSTRATE", "CONDITION", "OUTPUT"] as const;
+export const dataTypes = ["SMILES", "SCALAR", "ARRAY"] as const;
+export const columnTypes = ["SUBSTRATE", "CONDITION", "TARGET"] as const;
 
 export default function Columns({
   run,
@@ -64,6 +40,7 @@ export default function Columns({
     e.preventDefault();
 
     if (!name) return;
+    if (!dataType) return;
 
     columnAdder.mutate(
       { runId: run.id, name, columnType, dataType },
@@ -87,7 +64,7 @@ export default function Columns({
   return (
     <div>
       <form onSubmit={addColumn} className="flex gap-2">
-        <Input
+        <TextInput
           className="flex-2"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -95,65 +72,59 @@ export default function Columns({
         />
         <Select
           value={columnType}
-          onValueChange={(v: ColumnType) => setColumnType(v)}
-        >
-          <SelectTrigger className="flex-1">
-            <SelectValue placeholder="ColumnType" />
-          </SelectTrigger>
-          <SelectContent>
-            {columnTypes.map((ct, i) => (
-              <SelectItem key={i} value={ct}>
-                {t(ct)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          onChange={(v: string | null) => {
+            if (!v) return;
+            const val = v as ColumnType;
+            setColumnType(val);
+          }}
+          data={columnTypes}
+          placeholder={t("columnType")}
+          className="flex-1"
+        />
         <Select
           value={dataType}
-          onValueChange={(v: DataType) => setDataType(v)}
-        >
-          <SelectTrigger className="flex-1">
-            <SelectValue placeholder="DataType" />
-          </SelectTrigger>
-          <SelectContent>
-            {dataTypes.map((dt, i) => (
-              <SelectItem key={i} value={dt}>
-                {t(dt)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          onChange={(v: string | null) => {
+            if (!v) return;
+            const dt = v as DataType;
+            setDataType(dt);
+          }}
+          data={dataTypes.filter((dt) =>
+            columnType === "TARGET" && dt !== "SCALAR" ? false : true,
+          )}
+          placeholder={t("dataType")}
+          className="flex-1"
+        />
         <Button type="submit">
           <IconPlus />
         </Button>
       </form>
 
-      <Table className="mt-8">
-        <TableHeader>
-          <TableRow>
-            <TableHead className="font-semibold">{t("name")}</TableHead>
-            <TableHead className="font-semibold">{t("columnType")}</TableHead>
-            <TableHead className="font-semibold">{t("dataType")}</TableHead>
-            <TableHead />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
+      <Table className="mt-8" striped highlightOnHover withTableBorder>
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th className="font-semibold">{t("name")}</Table.Th>
+            <Table.Th className="font-semibold">{t("columnType")}</Table.Th>
+            <Table.Th className="font-semibold">{t("dataType")}</Table.Th>
+            <Table.Th />
+          </Table.Tr>
+        </Table.Thead>
+        <Table.Tbody>
           {run.columns.map((col, i) => (
-            <TableRow key={i}>
-              <TableCell>{col.name}</TableCell>
-              <TableCell>{t(col.columnType)}</TableCell>
-              <TableCell>{t(col.dataType)}</TableCell>
-              <TableCell>
+            <Table.Tr key={i}>
+              <Table.Td>{col.name}</Table.Td>
+              <Table.Td>{t(col.columnType)}</Table.Td>
+              <Table.Td>{t(col.dataType)}</Table.Td>
+              <Table.Td className="text-right">
                 <button
                   onClick={() => removeColumn(col.id)}
                   className="bg-transparent hover:bg-red-100 p-1 rounded-md"
                 >
                   <IconTrash className="text-red-600" size={20} />
                 </button>
-              </TableCell>
-            </TableRow>
+              </Table.Td>
+            </Table.Tr>
           ))}
-        </TableBody>
+        </Table.Tbody>
       </Table>
     </div>
   );

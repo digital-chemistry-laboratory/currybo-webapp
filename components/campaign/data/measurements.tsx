@@ -7,18 +7,7 @@ import { IconBug, IconDeviceFloppy } from "@tabler/icons-react";
 
 import { useI18n } from "@/locales/client";
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
+import { Alert, Button, Table, Tabs, Textarea } from "@mantine/core";
 
 import { useTRPC } from "@/trpc/client";
 import { useMutation } from "@tanstack/react-query";
@@ -98,43 +87,46 @@ export default function Measurements({
     <>
       <form onSubmit={addMeasurements}>
         <Tabs defaultValue={String(run.columns[0]?.id || "")}>
-          <TabsList>
+          <Tabs.List>
             {run.columns.map((col) => (
-              <TabsTrigger key={col.id} value={String(col.id)}>
+              <Tabs.Tab key={col.id} value={String(col.id)}>
                 {col.name}
-              </TabsTrigger>
+              </Tabs.Tab>
             ))}
-          </TabsList>
+          </Tabs.List>
           {run.columns.map((col) => (
-            <TabsContent key={col.id} value={String(col.id)}>
+            <Tabs.Panel key={col.id} value={String(col.id)}>
               <Textarea
                 value={measurements[col.id]?.join("\n") || ""}
                 onChange={(e) => updateMeasurements(e.target.value, col.id)}
                 placeholder={t("measurementsPlaceholder")}
                 rows={10}
-                className="font-mono"
+                className="font-mono mt-4"
               />
-            </TabsContent>
+            </Tabs.Panel>
           ))}
         </Tabs>
 
         {error && (
-          <Alert className="bg-red-600 text-white mt-4">
-            <IconBug />
-            <AlertTitle>{error.data?.code || ""}</AlertTitle>
-            <AlertDescription className="text-white">
-              {error.message}
-            </AlertDescription>
+          <Alert
+            className="bg-red-600 text-white mt-4 text-white"
+            title={error.data?.code || ""}
+            icon={<IconBug />}
+          >
+            {error.message}
           </Alert>
         )}
 
-        <Button type="submit" className="mt-4">
-          <IconDeviceFloppy />
+        <Button
+          type="submit"
+          className="mt-4"
+          leftSection={<IconDeviceFloppy />}
+        >
           {t("save")}
         </Button>
       </form>
 
-      <div className="grid grid-cols-1 gap-1">
+      <div className="grid grid-cols-1 gap-1 mt-8">
         {run.measurements.length > 0 &&
           Array(run.measurements[0].values.length || 0)
             .fill(0)
