@@ -7,7 +7,7 @@ const meta: MetaRecord = {
   python: {
     title: "Python Library",
   },
-  webapp: {
+  web: {
     title: "Web Application",
   },
 };

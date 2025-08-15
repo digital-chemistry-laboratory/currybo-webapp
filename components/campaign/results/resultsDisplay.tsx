@@ -3,19 +3,27 @@ import { Alert, Button } from "@mantine/core";
 import SmilesGallery from "@/components/smilesGallery";
 import { useI18n } from "@/locales/client";
 
-import type { Results } from "@/types/types";
+import type { Options, Results } from "@/types/types";
 import { getKeys } from "@/utils/helpers";
 import { IconFlask, IconReportAnalytics } from "@tabler/icons-react";
 import { round } from "@/utils/round";
 import NextMeasurements from "../data/nextMeasurements";
 
+import type { Column } from "@prisma/client";
+
 export default function ResultsDisplay({
+  runId,
   results,
   prevRunName,
+  columns,
+  measurements,
   refetch,
 }: {
+  runId: number;
   results: Results | null;
   prevRunName: string;
+  columns: Column[];
+  measurements: Options[];
   refetch(): void;
 }) {
   const t = useI18n();
@@ -87,12 +95,15 @@ export default function ResultsDisplay({
       ))}
 
       <NextMeasurements
+        runId={runId}
         smiles={next.map((point) =>
           getKeys(point.point).reduce(
             (acc, val) => ({ ...acc, [val]: [point.point[val]] }),
             {},
           ),
         )}
+        columns={columns}
+        measurements={measurements}
         refetch={refetch}
       />
     </Alert>

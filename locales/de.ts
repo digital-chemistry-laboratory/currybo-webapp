@@ -46,6 +46,7 @@ export default {
   parameters: "Parameter",
   expectedResults: "Erwartete Resultate",
   addNextMeasurements: "Nächste Messungen Hinzufügen",
+  updateMeasurements: "Messungen Aktualisieren",
 
   defineColumns: "Parameter definieren",
   defineColumnsDescription:
@@ -77,6 +78,9 @@ export default {
   save: "Speichern",
   manual: "Manuell",
   csvImport: "CSV-Import",
+  error: "Fehler",
+  errColumnNamesNotFound:
+    "Die Spalten `{cols}` wurden in deinen eingefügten Daten nicht gefunden.",
 
   defineMeasurements: "Messungen definieren",
   defineMeasurementsDescription:
@@ -106,4 +110,5 @@ export default {
   downloadOptions: "Optionen-Datei herunterladen",
   downloadMeasurements: "Messungen-Datei herunterladen",
   runBO: "CurryBO Ausführen",
+  copySmiles: "SMILES Kopieren",
 } as const;

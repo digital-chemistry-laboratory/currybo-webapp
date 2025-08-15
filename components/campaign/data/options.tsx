@@ -17,7 +17,7 @@ import CsvImport from "@/components/campaign/data/csvImport";
 import type { RunWithColumns, Options as RunOptions } from "@/types/types";
 import SmilesGallery from "@/components/smilesGallery";
 
-type Options = { [key: string]: string[] };
+export type Options = { [key: string]: string[] };
 
 export default function Options({
   run,
@@ -38,7 +38,6 @@ export default function Options({
         return { ...acc, [val.id]: matchingOptions[0]?.values || [] };
       }, {});
 
-  const [open, setOpen] = useState<boolean>(false);
   const [options, setOptions] = useState<Options>(getInitialOptions(run));
 
   const trpc = useTRPC();
@@ -81,14 +80,21 @@ export default function Options({
   return (
     <>
       <form onSubmit={addOptions} className="w-full max-w-full mb-4">
-        <Tabs defaultValue="manual">
+        <Tabs defaultValue="csvImport">
           <Tabs.List>
-            <Tabs.Tab value="manual">{t("manual")}</Tabs.Tab>
             <Tabs.Tab value="csvImport">{t("csvImport")}</Tabs.Tab>
+            <Tabs.Tab value="manual">{t("manual")}</Tabs.Tab>
           </Tabs.List>
 
+          <Tabs.Panel value="csvImport">
+            <CsvImport
+              options={options}
+              setOptions={setOptions}
+              columns={run.columns.filter((c) => c.columnType !== "TARGET")}
+            />
+          </Tabs.Panel>
           <Tabs.Panel value="manual">
-            <Tabs defaultValue={String(columns[0]?.id || "")} className="mt-2">
+            <Tabs defaultValue={String(columns[0]?.id || "")} className="mt-4">
               <Tabs.List>
                 {columns.map((col) => (
                   <Tabs.Tab key={col.id} value={String(col.id)}>
@@ -108,9 +114,6 @@ export default function Options({
                 </Tabs.Panel>
               ))}
             </Tabs>
-          </Tabs.Panel>
-          <Tabs.Panel value="csvImport">
-            <CsvImport />
           </Tabs.Panel>
         </Tabs>
 

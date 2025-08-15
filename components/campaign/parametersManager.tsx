@@ -211,7 +211,7 @@ export default function ParametersManager({
                 {getCommand(curryboInterface, params, run)}
               </pre>
               <button
-                className="text-neutral-400 hover:text-black flex-none"
+                className="text-neutral-400 hover:text-black dark:text-neutral-500 dark:hover:text-white flex-none"
                 onClick={() => {
                   setCopied(true);
                   navigator.clipboard.writeText(

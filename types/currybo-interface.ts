@@ -14,13 +14,17 @@ export interface CurryboInterface {
   substrates: Conditions;
   targets: Conditions;
   objectives: Objectives;
-  seed: BatchSize;
+  "final-objective": BatchSize;
+  "smoothing-factor": BatchSize;
+  "use-botier-for-single-objective": UseBotierForSingleObjective;
+  seed: Measurements;
   "initial-seed": BatchSize;
   budget: BatchSize;
   jobs: BatchSize;
   workers: BatchSize;
   samples: BatchSize;
   surrogate: Acquisition;
+  "surrogate-kwargs": Acquisition;
   kernel: Acquisition;
   likelihood: Acquisition;
   "x-utility": Acquisition;
@@ -37,7 +41,8 @@ export interface CurryboInterface {
   verbose: JSON;
   silent: JSON;
   json: JSON;
-  "output-dir": OutputDir;
+  "output-dir": Output;
+  "output-filename": Output;
 }
 
 export interface Acquisition {
@@ -47,12 +52,12 @@ export interface Acquisition {
   help: string;
   default: string;
   choices?: string[];
-  comp: Comp;
+  comp: AcquisitionComp;
   advanced: boolean;
   docs?: string;
 }
 
-export enum Comp {
+export enum AcquisitionComp {
   Keyval = "keyval",
   Select = "select",
 }
@@ -67,14 +72,19 @@ export interface BatchSize {
   type?: string;
   help: string;
   default?: number;
-  comp: string;
+  comp: BatchSizeComp;
   advanced?: boolean;
   docs?: string;
   omit_web?: boolean;
   omit_core?: boolean;
   choices?: string[];
   nargs?: string;
-  omit_bm?: boolean;
+}
+
+export enum BatchSizeComp {
+  ListNumberInput = "list<numberInput>",
+  NumberInput = "numberInput",
+  Select = "select",
 }
 
 export interface Conditions {
@@ -83,7 +93,7 @@ export interface Conditions {
   help: string;
   default: any[];
   nargs: string;
-  comp: Comp;
+  comp: AcquisitionComp;
   omit_bm: boolean;
   keys: ConditionsKeys;
 }
@@ -109,9 +119,10 @@ export interface Measurements {
   arg: string;
   name: string;
   help: string;
-  type: Type;
+  type?: Type;
   comp: string;
   omit_bm?: boolean;
+  default?: number;
 }
 
 export interface Objectives {
@@ -120,7 +131,7 @@ export interface Objectives {
   help: string;
   defalut: any[];
   nargs: string;
-  comp: Comp;
+  comp: AcquisitionComp;
   keys: ObjectivesKeys;
 }
 
@@ -132,11 +143,22 @@ export interface ObjectivesKeys {
   maximize: string;
 }
 
-export interface OutputDir {
+export interface Output {
   arg: string;
   name: string;
   help: string;
   default: string;
-  omit_web: boolean;
+  omit_web?: boolean;
   omit_core: boolean;
+  omti_web?: boolean;
+}
+
+export interface UseBotierForSingleObjective {
+  arg: string;
+  name: string;
+  help: string;
+  action: string;
+  default: boolean;
+  comp: string;
+  advanced: boolean;
 }

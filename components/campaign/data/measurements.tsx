@@ -17,6 +17,7 @@ import type { AppRouter } from "@/trpc/routers/_app";
 import type { RunWithColumns, Options as OptionsType } from "@/types/types";
 import SmilesGallery from "@/components/smilesGallery";
 import { getKeys } from "@/utils/helpers";
+import CsvImport from "./csvImport";
 
 interface Options {
   [key: string]: string[];
@@ -86,25 +87,44 @@ export default function Measurements({
   return (
     <>
       <form onSubmit={addMeasurements}>
-        <Tabs defaultValue={String(run.columns[0]?.id || "")}>
+        <Tabs defaultValue="csvImport">
           <Tabs.List>
-            {run.columns.map((col) => (
-              <Tabs.Tab key={col.id} value={String(col.id)}>
-                {col.name}
-              </Tabs.Tab>
-            ))}
+            <Tabs.Tab value="csvImport">{t("csvImport")}</Tabs.Tab>
+            <Tabs.Tab value="manual">{t("manual")}</Tabs.Tab>
           </Tabs.List>
-          {run.columns.map((col) => (
-            <Tabs.Panel key={col.id} value={String(col.id)}>
-              <Textarea
-                value={measurements[col.id]?.join("\n") || ""}
-                onChange={(e) => updateMeasurements(e.target.value, col.id)}
-                placeholder={t("measurementsPlaceholder")}
-                rows={10}
-                className="font-mono mt-4"
-              />
-            </Tabs.Panel>
-          ))}
+
+          <Tabs.Panel value="csvImport">
+            <CsvImport
+              options={measurements}
+              setOptions={setMeasurements}
+              columns={run.columns}
+            />
+          </Tabs.Panel>
+          <Tabs.Panel value="manual">
+            <Tabs
+              defaultValue={String(run.columns[0]?.id || "")}
+              className="mt-4"
+            >
+              <Tabs.List>
+                {run.columns.map((col) => (
+                  <Tabs.Tab key={col.id} value={String(col.id)}>
+                    {col.name}
+                  </Tabs.Tab>
+                ))}
+              </Tabs.List>
+              {run.columns.map((col) => (
+                <Tabs.Panel key={col.id} value={String(col.id)}>
+                  <Textarea
+                    value={measurements[col.id]?.join("\n") || ""}
+                    onChange={(e) => updateMeasurements(e.target.value, col.id)}
+                    placeholder={t("measurementsPlaceholder")}
+                    rows={10}
+                    className="font-mono mt-4"
+                  />
+                </Tabs.Panel>
+              ))}
+            </Tabs>
+          </Tabs.Panel>
         </Tabs>
 
         {error && (

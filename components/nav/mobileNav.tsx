@@ -24,7 +24,7 @@ export default function MobileNav({ navItems }: { navItems: NavItem[] }) {
   }, [open]);
 
   return (
-    <div className="px-6 pb-4 lg:hidden border-b border-stone-300 dark:border-stone-600">
+    <div className="px-6 pb-4 lg:hidden border-b border-stone-300 dark:border-stone-600 bg-white dark:bg-black">
       <div className="flex">
         <Burger
           opened={open}

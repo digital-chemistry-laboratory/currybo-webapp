@@ -43,7 +43,7 @@ export default function CampaignDialog({ refetch }: { refetch(): void }) {
           name="add"
           stroke={2}
           size={32}
-          className="w-16 h-16 group-hover:rotate-90 transition-transform duration-250 text-black"
+          className="w-16 h-16 group-hover:rotate-90 transition-transform duration-250 text-black dark:text-white"
         />
         {t("createCampaign")}
       </button>

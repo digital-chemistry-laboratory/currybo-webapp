@@ -46,6 +46,7 @@ export default {
   parameters: "Parameters",
   expectedResults: "Expected Results",
   addNextMeasurements: "Add Next Measurements",
+  updateMeasurements: "Update Measurements",
 
   defineColumns: "Define Parameters",
   defineColumnsDescription:
@@ -77,6 +78,9 @@ export default {
   save: "Save",
   manual: "Manual",
   csvImport: "CSV Import",
+  error: "Error",
+  errColumnNamesNotFound:
+    "The columns `{cols}` were not found in your pasted data.",
 
   defineMeasurements: "Define Measurements",
   defineMeasurementsDescription:
@@ -106,4 +110,5 @@ export default {
   downloadOptions: "Download Options File",
   downloadMeasurements: "Download Measurements File",
   runBO: "Run CurryBO",
+  copySmiles: "Copy SMILES",
 } as const;

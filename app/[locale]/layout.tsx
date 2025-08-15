@@ -14,7 +14,7 @@ export default async function RootLayout({
   return (
     <I18nProviderClient locale={locale}>
       <Nav />
-      <main className="relative w-full min-h-[calc(100vh-134px)] h-full flex flex-col duration-250">
+      <main className="relative w-full min-h-[calc(100vh-134px)] h-full flex flex-col duration-250 bg-[#ffffff] dark:bg-[#0a0a0a]">
         {children}
       </main>
     </I18nProviderClient>

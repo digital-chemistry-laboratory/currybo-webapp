@@ -41,7 +41,7 @@ export default async function CampaignLayout({
     <>
       <I18nProviderClient locale={locale || "en"}>
         <TRPCReactProvider>
-          <MantineProvider theme={theme}>
+          <MantineProvider theme={theme} defaultColorScheme="auto">
             <SessionProvider>{children}</SessionProvider>
           </MantineProvider>
         </TRPCReactProvider>

@@ -5,7 +5,7 @@ import type { MDXComponents } from "nextra/mdx-components";
 const themeComponents = getThemeComponents();
 
 // Merge components
-export function useMDXComponents(components: MDXComponents): MDXComponents {
+export function useMDXComponents(components: MDXComponents) {
   return {
     ...themeComponents,
     ...components,

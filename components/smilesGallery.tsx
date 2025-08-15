@@ -1,4 +1,7 @@
+import { useI18n } from "@/locales/client";
 import { getKeys } from "@/utils/helpers";
+import { ActionIcon, Tooltip } from "@mantine/core";
+import { IconCopy } from "@tabler/icons-react";
 
 interface Smiles {
   [key: string]: string[];
@@ -11,6 +14,8 @@ export default function SmilesGallery({
   smiles: Smiles;
   className?: string;
 }) {
+  const t = useI18n();
+
   return (
     <div
       className={`${className} flex gap-1 overflow-x-auto flex-nowrap h-max`}
@@ -24,12 +29,28 @@ export default function SmilesGallery({
           <div className="flex gap-1 flex-nowrap w-max">
             {smiles[k].map((s, j) => (
               <div key={j}>
+                <div className="flex items-center">
+                  <span className="text-sm flex-1 block">
+                    {s.includes(";") ? s.replace(/;.+$/, "") : ""}
+                  </span>
+                  <Tooltip label={t("copySmiles")}>
+                    <ActionIcon
+                      onClick={() =>
+                        navigator.clipboard.writeText(s.replace(/^.+;/, ""))
+                      }
+                      variant="transparent"
+                      className="flex-none"
+                    >
+                      <IconCopy />
+                    </ActionIcon>
+                  </Tooltip>
+                </div>
                 <img
-                  src={`/api/molecule/${encodeURIComponent(s)}`}
+                  src={`/api/molecule/${encodeURIComponent(s.replace(/^.+;/, ""))}`}
                   className="block dark:hidden rounded-md h-48 w-48"
                 />
                 <img
-                  src={`/api/molecule/${encodeURIComponent(s)}?dark=true`}
+                  src={`/api/molecule/${encodeURIComponent(s.replace(/^.+;/, ""))}?dark=true`}
                   className="dark:block hidden rounded-md h-48 w-48"
                 />
               </div>

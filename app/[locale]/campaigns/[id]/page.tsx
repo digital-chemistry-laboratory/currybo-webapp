@@ -99,11 +99,14 @@ export default function Campaign({
             {i > 0 && (
               <div className="mt-16 mx-auto">
                 <ResultsDisplay
+                  runId={run.id}
                   results={
                     campaign.runs.find((r) => r.id === run.parentId)?.results ??
                     null
                   }
                   prevRunName={getParentRunName(run.parentId || 0)}
+                  columns={run.columns}
+                  measurements={run.measurements}
                   refetch={refetch}
                 />
               </div>

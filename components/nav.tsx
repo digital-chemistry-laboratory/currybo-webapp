@@ -40,7 +40,7 @@ export default function Nav() {
 
   return (
     <div>
-      <nav className="shadow-md">
+      <nav className="shadow-md text-black dark:text-white">
         {/*
          * This button only appears when focussed with a keyboard and will
          * put the user into the main section of the page
@@ -60,7 +60,7 @@ export default function Nav() {
         </div>
 
         {/* Top Bar */}
-        <div className="relative px-6 py-4">
+        <div className="relative px-6 py-4 bg-white dark:bg-black">
           <div className="flex justify-between">
             <div className="relative flex items-end">
               <Link href="/">
@@ -88,7 +88,6 @@ export default function Nav() {
             <div className="flex gap-4 items-center">
               <SessionProvider>
                 <I18nProviderClient locale={locale}>
-                  <ColorSchemeSwitcher />
                   <Auth />
                 </I18nProviderClient>
               </SessionProvider>
@@ -99,12 +98,12 @@ export default function Nav() {
         {/* Bottom Bar */}
         <MobileNav navItems={navItems} />
 
-        <div className="hidden border-b border-stone-300 px-6 dark:border-stone-600 lg:block">
+        <div className="hidden border-b border-stone-300 px-6 dark:border-stone-600 lg:block bg-white dark:bg-black">
           <div className="flex justify-between">
             <ul>
               {navItems.map((item) => (
                 <li
-                  className={`text-md font-medium mr-8 inline-block pb-1 no-underline ${item.isActive ? "border-b-2 border-orange-600 text-orange-600" : ""}`}
+                  className={`text-md font-medium mr-8 inline-block pb-1 no-underline ${item.isActive ? "border-b-2 border-orange-600 dark:border-orange-400 text-orange-600 dark:text-orange-400" : ""}`}
                   key={item.uri}
                 >
                   <Link href={item.uri}>

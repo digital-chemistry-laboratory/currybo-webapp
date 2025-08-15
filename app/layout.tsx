@@ -28,7 +28,8 @@ export default function RootLayout({
   return (
     <html lang="en" dir="ltr" {...mantineHtmlProps}>
       <head>
-        <ColorSchemeScript />
+        <ColorSchemeScript defaultColorScheme="auto" />
+        <meta name="theme-color" content="#f54900" />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}

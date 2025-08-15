@@ -494,7 +494,11 @@ export const appRouter = createTRPCRouter({
       const optionsArr = Object.keys(options).map((k) => ({
         columnId: Number(k),
         values: convertByDataType(
-          [...new Set(options[k])].filter((v) => v !== "").toSorted(),
+          [...new Set(options[k])]
+            .filter((v) => v !== "")
+            .toSorted((a, b) =>
+              a.replace(/^.+;/, "") > b.replace(/^.+;/, "") ? 1 : -1,
+            ),
           getType(Number(k)),
         ),
       }));

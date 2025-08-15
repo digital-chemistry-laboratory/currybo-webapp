@@ -35,6 +35,8 @@ export default function Keyval({
   const addKeyval = (e: FormEvent) => {
     e.preventDefault();
 
+    if (!key || !val) return;
+
     const n = {
       ...value,
       [key]: val,
@@ -112,7 +114,7 @@ export default function Keyval({
           placeholder={t("value")}
           className="flex-1"
         />
-        <Button type="submit" className="flex-none">
+        <Button type="submit" className="flex-none" disabled={!key || !val}>
           <IconPlus />
         </Button>
       </form>

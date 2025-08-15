@@ -31,7 +31,7 @@ arg = "dataset"
 name = "Dataset"
 help = "Dataset name (as defined in `datasets/chemistry_datasets/presets.py`)"
 type = "str"
-choices = ["Denmark", "DenmarkMOBO", "Cernak", "Borylation", "Deoxyfluorination", "Doyle"]
+choices = ["Denmark", "DenmarkMOBO", "DenmarkASGP", "Cernak", "Borylation", "Deoxyfluorination", "Doyle"]
 comp = "select"
 omit_core = true
 omit_web = true
@@ -112,13 +112,39 @@ upper_bound = "number"
 lower_bound = "number"
 maximize = "boolean"
 
+[final-objective]
+arg = "--final-objective"
+name = "Final Objective"
+help = "Objective index to optimize when all objectives reached their threshold"
+default = 0
+type = "int"
+comp = "numberInput"
+advanced = true
+
+[smoothing-factor]
+arg = "--smoothing-factor"
+name = "Smoothing Factor"
+help = "k value for HierarchyScalarizer of BoTier"
+default = 1e-6
+type = "float"
+comp = "numberInput"
+advanced = true
+
+[use-botier-for-single-objective]
+arg = "--use-botier-for-single-objective"
+name = "Use BoTier for Single-Objective BO"
+help = "Whether CurryBO should use the BoTier Library for Single-Objective BO. Multi-Objective always uses BoTier."
+action = "store_true"
+default = false
+comp = "boolean"
+advanced = true
+
 [seed]
 arg = "--seed"
 name = "Seed"
 help = "Seed for RNG"
 default = 1
 comp = "numberInput"
-omit_web = true
 omit_bm = true
 
 [initial-seed]
@@ -183,10 +209,20 @@ omit_core = true
 arg = "--surrogate"
 name = "Surrogate Model"
 type = "str"
-help = "Surrogate Model Type, defaults to `SimpleGP`"
-default = "SimpleGP"
-choices = ["SimpleGP", "AdditiveStructureGP"]
+help = "Surrogate Model Type, defaults to `AdditiveStructureGP`"
+default = "AdditiveStructureGP"
+choices = ["AdditiveStructureGP", "SimpleGP"]
 comp = "select"
+advanced = true
+docs = "/docs/currybo/surrogate"
+
+[surrogate-kwargs]
+arg = "--surrogate-kwargs"
+name = "Arguments to Surrogate Model"
+type = "str"
+help = "Configure your Surrogate model with this. Options in Documentation."
+default = ""
+comp = "keyval"
 advanced = true
 docs = "/docs/currybo/surrogate"
 
@@ -196,7 +232,7 @@ name = "Kernel"
 type = "str"
 default = "TanimotoKernel"
 help = "Covariance Kernel for the Surrogate Model"
-choices = ["TanimotoKernel"]
+choices = ["TanimotoKernel", "RBFKernel"]
 comp = "select"
 advanced = true
 docs = "/docs/currybo/kernel"
@@ -373,4 +409,12 @@ name = "Output Directory"
 help = "Specify folder to output result files to"
 default = "."
 omit_web = true
+omit_core = true
+
+[output-filename]
+arg = "--output-filename"
+name = "Output Filename"
+help = "Specify filename for output files (without extension)"
+default = ""
+omti_web = true
 omit_core = true
