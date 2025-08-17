@@ -1,8 +1,26 @@
+import type { Metadata } from "next";
+
 import { SessionProvider } from "next-auth/react";
 
 import { I18nProviderClient } from "@/locales/client";
 
 import Nav from "@/components/nav";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: "de" | "en" }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: "CurryBO",
+    description:
+      locale === "de"
+        ? "Optimiere für generelle Reaktionsbedingungen mit Bayes'scher Optimierung"
+        : "Optimize for General Reaction Conditions using Bayesian Optimization",
+  };
+}
 
 export default async function RootLayout({
   children,
