@@ -11,6 +11,7 @@ interface NavItem {
   title: string;
   uri: string;
   isActive: boolean;
+  visible: boolean;
 }
 
 export default function MobileNav({ navItems }: { navItems: NavItem[] }) {
