@@ -91,11 +91,9 @@ export default function Nav() {
               </span>
             </div>
             <div className="flex gap-4 items-center">
-              <SessionProvider>
-                <I18nProviderClient locale={locale}>
-                  <Auth />
-                </I18nProviderClient>
-              </SessionProvider>
+              <I18nProviderClient locale={locale}>
+                <Auth />
+              </I18nProviderClient>
             </div>
           </div>
         </div>
