@@ -39,15 +39,17 @@ export default function MobileNav({ navItems }: { navItems: NavItem[] }) {
         className={`top-[111px] z-40 flex min-h-[calc(100vh-111px)] h-content w-screen flex-col justify-between border-x-0 border-y border-solid border-stone-300 bg-white px-6 py-8 shadow-md dark:border-stone-600 z-40 dark:bg-[#242424] absolute duration-250 ${open ? "left-0" : "-left-[100vw]"}`}
       >
         <div>
-          {navItems.map((item) => (
-            <Link
-              href={item.uri}
-              key={item.uri}
-              className={`block border-x-0 border-b border-t-0 border-solid border-stone-300 py-4 text-xl no-underline dark:border-stone-600 ${item.isActive ? "font-semibold text-orange-600" : "font-medium text-black dark:text-[#e5e7eb]"}`}
-            >
-              {item.title}
-            </Link>
-          ))}
+          {navItems
+            .filter((item) => item.visible)
+            .map((item) => (
+              <Link
+                href={item.uri}
+                key={item.uri}
+                className={`block border-x-0 border-b border-t-0 border-solid border-stone-300 py-4 text-xl no-underline dark:border-stone-600 ${item.isActive ? "font-semibold text-orange-600" : "font-medium text-black dark:text-[#e5e7eb]"}`}
+              >
+                {item.title}
+              </Link>
+            ))}
         </div>
         <div className="mt-[80px]">
           <LanguageSwitcher darkBackground={false} />

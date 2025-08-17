@@ -106,16 +106,18 @@ export default function Nav() {
         <div className="hidden border-b border-stone-300 px-6 dark:border-stone-600 lg:block bg-white dark:bg-black">
           <div className="flex justify-between">
             <ul>
-              {navItems.map((item) => (
-                <li
-                  className={`text-md font-medium mr-8 inline-block pb-1 no-underline ${item.isActive ? "border-b-2 border-orange-600 dark:border-orange-400 text-orange-600 dark:text-orange-400" : ""}`}
-                  key={item.uri}
-                >
-                  <Link href={item.uri}>
-                    <span>{item.title}</span>
-                  </Link>
-                </li>
-              ))}
+              {navItems
+                .filter((item) => item.visible)
+                .map((item) => (
+                  <li
+                    className={`text-md font-medium mr-8 inline-block pb-1 no-underline ${item.isActive ? "border-b-2 border-orange-600 dark:border-orange-400 text-orange-600 dark:text-orange-400" : ""}`}
+                    key={item.uri}
+                  >
+                    <Link href={item.uri}>
+                      <span>{item.title}</span>
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </div>
         </div>
