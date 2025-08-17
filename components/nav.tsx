@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { SessionProvider } from "next-auth/react";
+import { SessionProvider, useSession } from "next-auth/react";
 
 import Auth from "@/components/auth";
 import ColorSchemeSwitcher from "@/components/nav/colorSchemeSwitcher";
@@ -20,20 +20,25 @@ export default function Nav() {
   const t = useI18n();
   const locale = useCurrentLocale();
 
+  const { data: session } = useSession();
+
   let navItems = [
     {
       title: t("main"),
       uri: "/",
+      visible: true,
       isActive: /^\/(en|de)$/.test(pathname),
     },
     {
       title: t("campaigns"),
       uri: "/campaigns",
+      visible: !!session,
       isActive: /^\/(en|de)\/campaigns.*$/.test(pathname),
     },
     {
       title: t("docs"),
       uri: "/docs",
+      visible: true,
       isActive: /^\/docs$/.test(pathname),
     },
   ];
