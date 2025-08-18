@@ -22,7 +22,7 @@ export async function GET(request: Request) {
       statusText: "No Wheel files present on server",
     });
 
-  const newestVersion = `${process.env.AUTH_URL}/api/pylib/${whlFiles[0]}`;
+  const newestVersion = `${process.env.AUTH_URL}/api/lib/${whlFiles[0]}`;
 
   const res = new Response(newestVersion);
 
