@@ -8,7 +8,7 @@ import { headers } from "next/headers";
 import { isValidApiKey } from "@/auth/auth";
 
 export async function GET(request: Request) {
-  const filePath = path.join(process.cwd(), "data", "wheels");
+  const filePath = path.join(process.cwd(), "data", "lib");
   const files = fs
     .readdirSync(filePath)
     .toSorted((a, b) =>
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   if (!file || !(file instanceof File))
     return Response.json({ status: "400", message: "No file provided" });
 
-  const destinationDirPath = path.join(process.cwd(), "data", "wheels");
+  const destinationDirPath = path.join(process.cwd(), "data", "lib");
   const filePath = path.join(destinationDirPath, file.name);
 
   const fileArrayBuffer = await file.arrayBuffer();
@@ -53,6 +53,6 @@ export async function POST(request: Request) {
     if (e) console.error(e);
   }
 
-  const url = `${process.env.AUTH_URL || "http://localhost:3000"}/api/wheels/${file.name}`;
+  const url = `${process.env.AUTH_URL || "http://localhost:3000"}/api/lib/${file.name}`;
   return Response.json({ status: "200", url });
 }
