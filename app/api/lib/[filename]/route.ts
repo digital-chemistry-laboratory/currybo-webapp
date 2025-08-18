@@ -7,7 +7,22 @@ export async function GET(
 ) {
   const { filename } = await params;
 
-  const filePath = path.join(process.cwd(), "data", "lib", filename);
+  let filePath = "";
+  if (filename === "latest") {
+    const folder = path.join(process.cwd(), "data", "lib");
+    const files: string[] = fs
+      .readdirSync(folder)
+      .filter((file) => file.includes(`currybo-`))
+      .toSorted((a, b) =>
+        a.replace(/^[a-z_]*\-/, "") > b.replace(/^[a-z_]*\-/, "") ? 1 : -1,
+      )
+      .reverse();
+    const whlFiles = files.filter((f) => f.includes(".whl"));
+    filePath = path.join(process.cwd(), "data", "lib", whlFiles[0] ?? "");
+  } else {
+    filePath = path.join(process.cwd(), "data", "lib", filename);
+  }
+
   const fileBuffer = fs.readFileSync(filePath);
 
   const res = new Response(fileBuffer, {
