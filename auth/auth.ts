@@ -41,3 +41,7 @@ export function authorizeLoggedIn(session: Session | null): void | never {
 
   return;
 }
+
+export function isValidApiKey(key: string): boolean {
+  return key === process.env.CURRYBO_API_KEY;
+}

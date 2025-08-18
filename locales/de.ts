@@ -111,4 +111,12 @@ export default {
   downloadMeasurements: "Messungen-Datei herunterladen",
   runBO: "CurryBO Ausführen",
   copySmiles: "SMILES Kopieren",
+
+  pythonLibraries: "Python-Bibliotheken",
+  version: "Version {version}",
+  publishedOn: "Am {dateStr} veröffentlicht",
+  downloadWheel: "Wheel Herunterladen",
+  downloadTarball: "Quelltext herunterladen",
+  download: "Herunterladen",
+  installation: "Installation",
 } as const;

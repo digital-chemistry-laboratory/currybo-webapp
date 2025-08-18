@@ -36,6 +36,12 @@ export default function Nav() {
       isActive: /^\/(en|de)\/campaigns.*$/.test(pathname),
     },
     {
+      title: t("pythonLibraries"),
+      uri: "/pythonLibraries",
+      visible: true,
+      isActive: /^\/(en|de)\/pythonLibraries.*$/.test(pathname),
+    },
+    {
       title: t("docs"),
       uri: "/docs",
       visible: true,

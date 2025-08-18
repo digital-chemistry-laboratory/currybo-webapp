@@ -5,6 +5,7 @@ import { baseProcedure, createTRPCRouter } from "../init";
 
 import toml from "toml";
 import fs from "node:fs";
+import path from "path";
 
 import prisma from "@/lib/prisma";
 
@@ -905,6 +906,48 @@ export const appRouter = createTRPCRouter({
         status: "OK",
       };
     }),
+  getPythonLibraries: baseProcedure.query(async () => {
+    type entryType = {
+      version: string;
+      wheelUrl: string;
+      tarballUrl: string | null;
+      lastModified: Date;
+    };
+    type resType = { currybo: entryType[]; currybo_benchmarks: entryType[] };
+
+    const inputs = ["currybo", "currybo_benchmarks"] as const;
+
+    const res = inputs.reduce((acc, val) => {
+      const filePath = path.join(process.cwd(), "data", "lib");
+      const files: string[] = fs
+        .readdirSync(filePath)
+        .filter((file) => file.includes(`${val}-`))
+        .toSorted((a, b) =>
+          a.replace(/^[a-z_]*\-/, "") > b.replace(/^[a-z_]*\-/, "") ? 1 : -1,
+        )
+        .reverse();
+      const whlFiles = files.filter((f) => f.includes(".whl"));
+
+      const r = whlFiles.map((file) => {
+        const stats = fs.statSync(path.join(filePath, file));
+        const tarballFilename =
+          file.split("-").slice(0, 2).join("-") + ".tar.gz";
+
+        return {
+          version: file.split("-")[1],
+          wheelUrl: `${process.env.AUTH_URL || "http://localhost:3000"}/api/lib/${file}`,
+          tarballUrl: files.includes(tarballFilename)
+            ? `${process.env.AUTH_URL || "http://localhost:3000"}/api/lib/${tarballFilename}`
+            : null,
+          lastModified: stats.mtime,
+        };
+      });
+
+      return { ...acc, [val]: r } as resType;
+    }, {}) as resType;
+
+    return res;
+  }),
 });
 
 // export type definition of API
