@@ -2,7 +2,7 @@ FROM node:20-alpine
 
 ENV TZ="Europe/Zurich"
 
-RUN mkdir -p /currybo
+RUN mkdir -p /currybo/{lib,molecules}
 WORKDIR /currybo
 
 COPY package.json .
