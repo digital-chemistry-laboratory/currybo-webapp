@@ -1,15 +1,21 @@
-FROM node:20-alpine
+FROM python:3.13
 
 ENV TZ="Europe/Zurich"
 
 RUN mkdir -p /currybo
 WORKDIR /currybo
 
-# RUN apk add py3-pip curl wget
-# RUN wget $( curl https://currybo.ethz.ch/api/lib -s )
-# RUN python3 -m venv venv
-# ENV PATH="/currybo/venv/bin:$PATH"
-# RUN source venv/bin/activate ; pip install /currybo/currybo.whl
+RUN apt install -y curl wget
+RUN wget $( curl https://currybo.ethz.ch/api/lib -s )
+RUN python3 -m venv venv
+ENV PATH="/currybo/venv/bin:$PATH"
+RUN source venv/bin/activate ; pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+RUN source venv/bin/activate ; pip install /currybo/currybo*.whl
+
+ENV NODE_VERSION=v20.15.0
+RUN curl -fsSL https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-linux-x64.tar.gz -o node.tar.gz
+RUN tar -xzvf node.tar.gz && rm node.tar.gz
+ENV PATH="$PATH:/currybo/node-${NODE_VERSION}-linux-x64/bin"
 
 COPY package.json .
 COPY package-lock.json .
