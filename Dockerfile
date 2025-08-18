@@ -5,11 +5,11 @@ ENV TZ="Europe/Zurich"
 RUN mkdir -p /currybo
 WORKDIR /currybo
 
-RUN apk add py3-pip curl wget
-RUN wget $( curl https://currybo.ethz.ch/api/lib -s )
-RUN python3 -m venv venv
-ENV PATH="/currybo/venv/bin:$PATH"
-RUN source venv/bin/activate ; pip install /currybo/currybo.whl
+# RUN apk add py3-pip curl wget
+# RUN wget $( curl https://currybo.ethz.ch/api/lib -s )
+# RUN python3 -m venv venv
+# ENV PATH="/currybo/venv/bin:$PATH"
+# RUN source venv/bin/activate ; pip install /currybo/currybo.whl
 
 COPY package.json .
 COPY package-lock.json .
