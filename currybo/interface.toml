@@ -146,6 +146,7 @@ help = "Seed for RNG"
 default = 1
 comp = "numberInput"
 omit_bm = true
+advanced = true
 
 [initial-seed]
 arg = "--initial-seed"

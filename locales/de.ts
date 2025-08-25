@@ -35,6 +35,11 @@ export default {
   invitePeople: "Leute Einladen",
   runName: "Runname",
   editRunName: "Runnamen Ändern",
+  dataSets: "Datensets",
+  options: "Optionen",
+  measurements: "Messungen",
+  full: "Ganzes Datenset",
+  source: "Quelle",
 
   clonedData: "Daten von {run} kopiert",
   previousRunResults: "Resultate des vorherigen Runs",
