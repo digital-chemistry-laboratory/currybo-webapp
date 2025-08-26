@@ -42,6 +42,18 @@ build:
   only:
     - main
 
+build_backup_manager:
+  stage: build
+  image: docker:stable
+  variables:
+    GIT_SUBMODULE_STRATEGY: normal
+    DOCKER_DRIVER: overlay2
+  script:
+    - docker build --cache-from "$CI_REGISTRY/currybo-backup-manager:latest" --pull -t "$CI_REGISTRY/currybo-backup-manager:latest" -f db-backup/Dockerfile .
+    - docker push "$CI_REGISTRY/currybo-backup-manager:latest"
+  only:
+    - main
+
 deploy:
   stage: deploy
   image: alpine:latest
