@@ -125,7 +125,7 @@ advanced = true
 arg = "--smoothing-factor"
 name = "Smoothing Factor"
 help = "k value for HierarchyScalarizer of BoTier"
-default = 1e-6
+default = 1e2
 type = "float"
 comp = "numberInput"
 advanced = true
@@ -146,7 +146,6 @@ help = "Seed for RNG"
 default = 1
 comp = "numberInput"
 omit_bm = true
-advanced = true
 
 [initial-seed]
 arg = "--initial-seed"
