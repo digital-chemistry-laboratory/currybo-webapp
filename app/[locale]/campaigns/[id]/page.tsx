@@ -107,6 +107,7 @@ export default function Campaign({
                   prevRunName={getParentRunName(run.parentId || 0)}
                   columns={run.columns}
                   measurements={run.measurements}
+                  options={run.options}
                   refetch={refetch}
                 />
               </div>

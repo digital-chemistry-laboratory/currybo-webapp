@@ -23,12 +23,14 @@ export default function NextMeasurements({
   smiles,
   columns,
   measurements,
+  options,
   refetch,
 }: {
   runId: number;
   smiles: Smiles[];
   columns: Column[];
   measurements: Options[];
+  options: Options[];
   refetch(): void;
 }) {
   const [open, setOpen] = useState<boolean>(false);
@@ -58,6 +60,7 @@ export default function NextMeasurements({
               runId={runId}
               columns={columns}
               measurements={measurements}
+              options={options}
               smiles={s}
               last={i === smiles.length - 1}
               refetch={refetch}
@@ -73,6 +76,7 @@ function SingleNextMeasurement({
   runId,
   columns,
   measurements,
+  options,
   smiles,
   last,
   refetch,
@@ -80,6 +84,7 @@ function SingleNextMeasurement({
   runId: number;
   columns: Column[];
   measurements: Options[];
+  options: Options[];
   smiles: Smiles;
   last: boolean;
   refetch(): void;
@@ -154,7 +159,7 @@ function SingleNextMeasurement({
 
   return (
     <li className="my-4">
-      <SmilesGallery smiles={smiles} />
+      <SmilesGallery options={options} smiles={smiles} />
       <div className="flex flex-col gap-2">
         {columns
           .filter((c) => c.columnType === "TARGET")

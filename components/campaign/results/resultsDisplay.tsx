@@ -17,6 +17,7 @@ export default function ResultsDisplay({
   prevRunName,
   columns,
   measurements,
+  options,
   refetch,
 }: {
   runId: number;
@@ -24,6 +25,7 @@ export default function ResultsDisplay({
   prevRunName: string;
   columns: Column[];
   measurements: Options[];
+  options: Options[];
   refetch(): void;
 }) {
   const t = useI18n();
@@ -47,6 +49,7 @@ export default function ResultsDisplay({
           <li key={i}>
             <SmilesGallery
               smiles={{ [key]: [currentOptimumPoint[key]] }}
+              options={options}
               className="my-2"
             />
           </li>
@@ -76,6 +79,7 @@ export default function ResultsDisplay({
               (acc, val) => ({ ...acc, [val]: [point.point[val]] }),
               {},
             )}
+            options={options}
             className="my-2"
           />
 
@@ -104,6 +108,7 @@ export default function ResultsDisplay({
         )}
         columns={columns}
         measurements={measurements}
+        options={options}
         refetch={refetch}
       />
     </Alert>

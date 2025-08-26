@@ -153,6 +153,7 @@ export default function Measurements({
             .map((_, i) => (
               <SmilesGallery
                 key={i}
+                options={run.options}
                 smiles={run.columns
                   .filter((c) => c.dataType === "SMILES")
                   .reduce(

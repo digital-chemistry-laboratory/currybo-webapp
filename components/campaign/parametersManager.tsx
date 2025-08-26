@@ -248,10 +248,8 @@ export default function ParametersManager({
           {t("runBO")}
         </Button>
         <Button
-          onClick={runBO}
           component={Link}
           href={`/api/options/${run.id}`}
-          target="_blank"
           download
           leftSection={<IconDownload />}
           variant="light"
@@ -259,10 +257,8 @@ export default function ParametersManager({
           {t("downloadOptions")}
         </Button>
         <Button
-          onClick={runBO}
           component={Link}
           href={`/api/data/${run.id}`}
-          target="_blank"
           download
           leftSection={<IconDownload />}
           variant="light"

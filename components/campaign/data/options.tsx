@@ -127,6 +127,7 @@ export default function Options({
       </form>
 
       <SmilesGallery
+        options={run.options}
         smiles={columns.reduce(
           (acc, val) => ({
             ...acc,
