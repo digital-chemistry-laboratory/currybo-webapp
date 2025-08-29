@@ -6,7 +6,7 @@ RUN mkdir -p /currybo
 WORKDIR /currybo
 
 RUN apt install -y curl wget
-RUN wget $( curl https://currybo.ethz.ch/api/lib -s )
+RUN wget $( curl https://currybo.aschoch.ch/api/lib -s )
 RUN python3 -m venv venv
 ENV PATH="/currybo/venv/bin:$PATH"
 RUN source venv/bin/activate ; pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
