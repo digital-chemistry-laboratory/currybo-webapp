@@ -70,7 +70,7 @@ export function getCommand(
       return `${config[key]["arg"]} ${val}`;
     })
     .filter((k) => k)
-    .join(" \\ \n");
+    .join(" \\\n");
 
   return `currybo \\
 ${data} \\
