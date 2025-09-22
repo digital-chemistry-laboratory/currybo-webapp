@@ -15,7 +15,7 @@ const meta: MetaRecord = {
   },
   developers: {
     title: "Maintenance",
-  }
+  },
 };
 
 export default meta;

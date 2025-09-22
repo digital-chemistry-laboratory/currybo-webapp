@@ -6,7 +6,7 @@ const meta: MetaRecord = {
   },
   pythonLibraries: {
     display: "hidden",
-  }
+  },
 };
 
 export default meta;

@@ -5,7 +5,7 @@ const meta: MetaRecord = {
   acquisition: "Acquisition",
   aggregation: "Aggregation",
   data: "Data Inputs",
-  mobo: "Multi-Objective BO"
+  mobo: "Multi-Objective BO",
 };
 
 export default meta;
