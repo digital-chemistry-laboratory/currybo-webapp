@@ -52,6 +52,7 @@ export default {
   expectedResults: "Erwartete Resultate",
   addNextMeasurements: "Nächste Messungen Hinzufügen",
   updateMeasurements: "Messungen Aktualisieren",
+  updated: "Messung Eingetragen",
 
   defineColumns: "Parameter definieren",
   defineColumnsDescription:

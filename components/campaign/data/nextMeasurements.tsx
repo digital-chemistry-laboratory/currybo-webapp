@@ -1,7 +1,7 @@
 import SmilesGallery from "@/components/smilesGallery";
 import { useI18n } from "@/locales/client";
 import { Button, Divider, Modal, NumberInput } from "@mantine/core";
-import { IconFlask } from "@tabler/icons-react";
+import { IconCheck, IconFlask } from "@tabler/icons-react";
 import { useState } from "react";
 
 import type { Column } from "@prisma/client";
@@ -157,6 +157,11 @@ function SingleNextMeasurement({
     refetch();
   };
 
+  const filledOut = columns
+    .filter((c) => c.columnType === "TARGET")
+    .map((c) => (initialValues as SetOfTargets)[String(c.id)] !== "")
+    .reduce((acc, val) => acc && val, true);
+
   return (
     <li className="my-4">
       <SmilesGallery options={options} smiles={smiles} />
@@ -170,16 +175,20 @@ function SingleNextMeasurement({
               label={c.name}
               placeholder="3.1415"
               key={c.id}
+              disabled={filledOut}
             />
           ))}
         <Button
-          leftSection={<IconFlask />}
+          leftSection={filledOut ? <IconCheck /> : <IconFlask />}
           onClick={updateMeasurements}
-          disabled={getKeys(values)
-            .map((k) => values[k] === "")
-            .reduce((acc, val) => acc || val, false)}
+          disabled={
+            filledOut ||
+            getKeys(values)
+              .map((k) => values[k] === "")
+              .reduce((acc, val) => acc || val, false)
+          }
         >
-          {t("updateMeasurements")}
+          {filledOut ? t("updated") : t("updateMeasurements")}
         </Button>
       </div>
 
