@@ -8,7 +8,7 @@ usage: currybo-benchmarks [-h] [--options OPTIONS] [--objectives OBJECTIVES [OBJ
                           [--surrogate {SimpleGP,AdditiveStructureGP}] [--kernel {TanimotoKernel}] [--likelihood {GaussianLikelihood}]
                           [--x-utility {Random,SimpleRegret,UncertaintyUtility,QuantileUtility,QuantitativeImprovement,QualitativeImprovement}]
                           [--x-utility-kwargs X_UTILITY_KWARGS]
-                          [--w-utility {Random,SimpleRegret,UncertaintyUtility,QuantileUtility,QuantitativeImprovement,QualitativeImprovement}]
+                          [--w-utility {Random,SimpleRegret,UncertaintyUtility,QuantileUtility}]
                           [--w-utility-kwargs W_UTILITY_KWARGS]
                           [--utility {Random,SimpleRegret,UncertaintyUtility,QuantileUtility,QuantitativeImprovement,QualitativeImprovement}]
                           [--utility-kwargs UTILITY_KWARGS]
@@ -48,7 +48,7 @@ options:
                         Utility function Type for x. Defaults to QuantileUtility
   --x-utility-kwargs X_UTILITY_KWARGS
                         Arguments to pass to the x utility, as a keyval string
-  --w-utility {Random,SimpleRegret,UncertaintyUtility,QuantileUtility,QuantitativeImprovement,QualitativeImprovement}
+  --w-utility {Random,SimpleRegret,UncertaintyUtility,QuantileUtility}
                         Utility function Type for w. Defaults to UncertaintyUtility
   --w-utility-kwargs W_UTILITY_KWARGS
                         Arguments to pass to the w utility, as a keyval string
