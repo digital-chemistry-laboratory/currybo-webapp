@@ -146,6 +146,7 @@ help = "Seed for RNG"
 default = 1
 comp = "numberInput"
 omit_bm = true
+type = "int"
 advanced = true
 
 [initial-seed]
@@ -275,7 +276,7 @@ name = "W Utility"
 type = "str"
 help = "Utility function Type for w. Defaults to UncertaintyUtility"
 default = "UncertaintyUtility"
-choices = ["Random", "SimpleRegret", "UncertaintyUtility", "QuantileUtility", "QuantitativeImprovement", "QualitativeImprovement"]
+choices = ["Random", "SimpleRegret", "UncertaintyUtility", "QuantileUtility"]
 comp = "select"
 advanced = true
 docs = "/docs/currybo/acquisition"
@@ -331,6 +332,18 @@ choices = ["Mean", "Sigmoid", "MSE", "Min"]
 comp = "select"
 advanced = false
 docs = "/docs/currybo/aggregation"
+
+[aggregation-kwargs]
+arg = "--aggregation-kwargs"
+name = "Arguments to Aggregation Function"
+type = "str"
+help = "Configure your Aggregation function with this. Options in Documentation."
+default = ""
+comp = "keyval"
+advanced = true
+docs = "/docs/currybo/aggregation"
+
+
 
 #
 # BATCHED BO
