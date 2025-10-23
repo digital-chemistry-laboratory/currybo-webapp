@@ -1,6 +1,7 @@
 FROM python:3.13
 
 ENV TZ="Europe/Zurich"
+ARG CACHEBUST=1
 
 RUN mkdir -p /currybo
 WORKDIR /currybo
@@ -14,7 +15,8 @@ RUN apt install -y curl wget
 RUN python3 -m venv venv
 ENV PATH="/currybo/venv/bin:$PATH"
 RUN source venv/bin/activate ; pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-RUN CACHEBUST=$(date +%s) ; wget $( curl https://currybo.ethz.ch/api/lib -s )
+ARG CACHEBUST
+RUN wget $( curl https://currybo.ethz.ch/api/lib -s )
 RUN source venv/bin/activate ; pip install /currybo/currybo*.whl
 
 COPY package.json .
