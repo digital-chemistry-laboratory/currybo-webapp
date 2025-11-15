@@ -81,12 +81,14 @@ export default {
   defineOptionsDescription:
     "Enter each option for a parameter type on a separate line.",
   optionsPlaceholder: "enter Data here",
+  pasteFromClipboard: "Paste From Clipboard",
   save: "Save",
   manual: "Manual",
   csvImport: "CSV Import",
   error: "Error",
   errColumnNamesNotFound:
     "The columns `{cols}` were not found in your pasted data.",
+  selectCell: "Select Cell",
 
   defineMeasurements: "Define Measurements",
   defineMeasurementsDescription:

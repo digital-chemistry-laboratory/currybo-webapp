@@ -43,7 +43,7 @@ export default function MyStepper({
     setActive((current) => (current <= 4 ? current + 1 : current));
   };
 
-  const panelClassName = "max-h-[30rem] overflow-y-auto p-4";
+  const panelClassName = "p-4";
 
   return (
     <>

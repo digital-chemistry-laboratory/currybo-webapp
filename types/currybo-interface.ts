@@ -35,6 +35,7 @@ export interface CurryboInterface {
   "utility-kwargs": Acquisition;
   acquisition: Acquisition;
   aggregation: Acquisition;
+  "aggregation-kwargs": Acquisition;
   "batch-size": BatchSize;
   "batch-strategy": Acquisition;
   "qpo-num-samples": BatchSize;
@@ -63,13 +64,15 @@ export enum AcquisitionComp {
 }
 
 export enum Type {
+  Float = "float",
+  Int = "int",
   Str = "str",
 }
 
 export interface BatchSize {
   arg: string;
   name: string;
-  type?: string;
+  type?: Type;
   help: string;
   default?: number;
   comp: BatchSizeComp;

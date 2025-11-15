@@ -16,6 +16,8 @@ import CsvImport from "@/components/campaign/data/csvImport";
 
 import type { RunWithColumns, Options as RunOptions } from "@/types/types";
 import SmilesGallery from "@/components/smilesGallery";
+import Table from "@/components/campaign/data/table";
+import { getKeys } from "@/utils/helpers";
 
 export type Options = { [key: string]: string[] };
 
@@ -39,6 +41,7 @@ export default function Options({
       }, {});
 
   const [options, setOptions] = useState<Options>(getInitialOptions(run));
+  const [loading, setLoading] = useState<boolean>(false);
 
   const trpc = useTRPC();
   const optionsAdder = useMutation(trpc.addOptions.mutationOptions());
@@ -49,6 +52,11 @@ export default function Options({
   const longestOptionsArray = Object.keys(initialOptions)
     .map((k) => initialOptions[k].length)
     .reduce((acc, val) => (val > acc ? val : acc), 0);
+
+  const optionsAsTable = getKeys(options).reduce(
+    (acc, val) => [...acc, options[val]],
+    [] as string[][],
+  );
 
   const updateOptions = (value: string, id: number) => {
     const newOptions = {
@@ -61,11 +69,15 @@ export default function Options({
 
   const addOptions = (e: FormEvent) => {
     e.preventDefault();
+    setLoading(true);
 
     optionsAdder.mutate(
       { runId: run.id, options },
       {
-        onSuccess: () => refetch(),
+        onSuccess: () => {
+          refetch();
+          setLoading(false);
+        },
       },
     );
   };
@@ -77,6 +89,19 @@ export default function Options({
     setOptions(getInitialOptions(run));
   }, [run]);
 
+  const validate = (data: string[][]) => {
+    return null;
+  };
+
+  const update = (data: string[][]) => {
+    const columns = run.columns.filter((c) => c.columnType !== "TARGET");
+    const newData = columns.reduce(
+      (acc, val, i) => ({ ...acc, [String(val.id)]: data[i].filter((v) => v) }),
+      {},
+    );
+    setOptions(newData);
+  };
+
   return (
     <>
       <form onSubmit={addOptions} className="w-full max-w-full mb-4">
@@ -87,10 +112,16 @@ export default function Options({
           </Tabs.List>
 
           <Tabs.Panel value="csvImport">
-            <CsvImport
+            {/*<CsvImport
               options={options}
               setOptions={setOptions}
               columns={run.columns.filter((c) => c.columnType !== "TARGET")}
+            />*/}
+            <Table
+              columns={run.columns.filter((c) => c.columnType !== "TARGET")}
+              data={optionsAsTable}
+              validate={validate}
+              update={update}
             />
           </Tabs.Panel>
           <Tabs.Panel value="manual">
@@ -121,6 +152,7 @@ export default function Options({
           type="submit"
           className="mt-4"
           leftSection={<IconDeviceFloppy />}
+          loading={loading}
         >
           {t("save")}
         </Button>

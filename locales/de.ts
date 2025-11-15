@@ -82,11 +82,13 @@ export default {
     "Schreibe jede Option für einen Parametertypen auf eine separate Zeile",
   optionsPlaceholder: "Daten hier eingeben",
   save: "Speichern",
+  pasteFromClipboard: "Von Zwischenablage einfügen",
   manual: "Manuell",
   csvImport: "CSV-Import",
   error: "Fehler",
   errColumnNamesNotFound:
     "Die Spalten `{cols}` wurden in deinen eingefügten Daten nicht gefunden.",
+  selectCell: "Zelle auswählen",
 
   defineMeasurements: "Messungen definieren",
   defineMeasurementsDescription:
