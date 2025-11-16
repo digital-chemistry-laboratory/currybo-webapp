@@ -59,6 +59,7 @@ deploy:
   image: alpine:latest
   script:
     - chmod 500 $SSH_PRIVATE_KEY
+    - cat $SSH_PRIVATE_KEY
     - apk update && apk add openssh-client
     - ssh -i $SSH_PRIVATE_KEY -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_HOST "docker service update --image $CI_REGISTRY/$CI_REGISTRY_IMAGE:latest currybo"
   environment:
