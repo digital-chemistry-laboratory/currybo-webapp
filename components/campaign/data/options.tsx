@@ -93,7 +93,7 @@ export default function Options({
      * Rules for valid options:
      * - at least one option for each column
      */
-    const lengths = data.map((c) => c.length);
+    const lengths = data.map((c) => c.filter(v => v).length);
     const min = Math.min(...lengths);
     return min > 0 ? null : "All columns need at least one option";
   };
