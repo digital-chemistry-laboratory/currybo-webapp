@@ -118,7 +118,7 @@ export default {
   downloadOptions: "Optionen-Datei herunterladen",
   downloadMeasurements: "Messungen-Datei herunterladen",
   runBO: "CurryBO Ausführen",
-  copySmiles: "SMILES Kopieren",
+  copySmiles: "Wert Kopieren",
 
   pythonLibraries: "Python-Bibliotheken",
   version: "Version {version}",

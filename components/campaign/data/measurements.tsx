@@ -193,18 +193,17 @@ export default function Measurements({
               <SmilesGallery
                 key={i}
                 options={run.options}
-                smiles={run.columns
-                  .filter((c) => c.dataType === "SMILES")
-                  .reduce(
-                    (acc, val) => ({
-                      ...acc,
-                      [val.name]: [
-                        run.measurements.find((c) => c.columnId === val.id)!
-                          .values[i],
-                      ],
-                    }),
-                    {},
-                  )}
+                columns={run.columns}
+                smiles={run.columns.reduce(
+                  (acc, val) => ({
+                    ...acc,
+                    [val.name]: [
+                      run.measurements.find((c) => c.columnId === val.id)!
+                        .values[i],
+                    ],
+                  }),
+                  {},
+                )}
               />
             ))}
       </div>

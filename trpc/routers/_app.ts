@@ -487,21 +487,13 @@ export const appRouter = createTRPCRouter({
 
       authorizeCampaign(run.campaign, ctx.session);
 
-      const getType = (columnId: number): DataType => {
-        const matches = run.columns.filter((c) => c.id === columnId);
-        return matches[0]?.dataType || "SMILES";
-      };
-
       const optionsArr = Object.keys(options).map((k) => ({
         columnId: Number(k),
-        values: convertByDataType(
-          [...new Set(options[k])]
-            .filter((v) => v !== "")
-            .toSorted((a, b) =>
-              a.replace(/^.+;/, "") > b.replace(/^.+;/, "") ? 1 : -1,
-            ),
-          getType(Number(k)),
-        ),
+        values: [...new Set(options[k])]
+          .filter((v) => v !== "")
+          .toSorted((a, b) =>
+            a.replace(/^.+;/, "") > b.replace(/^.+;/, "") ? 1 : -1,
+          ),
       }));
 
       await prisma.run.update({
@@ -594,11 +586,6 @@ export const appRouter = createTRPCRouter({
           code: "BAD_REQUEST",
           message: "All measurement columns must be the same length",
         });
-
-      const getType = (columnId: number): DataType => {
-        const matches = run.columns.filter((c) => c.id === columnId);
-        return matches[0]?.dataType || "SMILES";
-      };
 
       const measurementsArr = Object.keys(measurements).map((k) => ({
         columnId: Number(k),

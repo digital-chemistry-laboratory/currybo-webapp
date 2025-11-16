@@ -164,7 +164,7 @@ function SingleNextMeasurement({
 
   return (
     <li className="my-4">
-      <SmilesGallery options={options} smiles={smiles} />
+      <SmilesGallery options={options} columns={columns} smiles={smiles} />
       <div className="flex flex-col gap-2">
         {columns
           .filter((c) => c.columnType === "TARGET")

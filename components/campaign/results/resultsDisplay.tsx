@@ -41,6 +41,7 @@ export default function ResultsDisplay({
       icon={<IconReportAnalytics />}
       title={`${t("previousRunResults")} (${prevRunName})`}
       className="my-4 whitespace-pre-wrap"
+      variant="outline"
     >
       <p className="font-semibold">{t("currentOptimumEstimate")}</p>
 
@@ -49,6 +50,7 @@ export default function ResultsDisplay({
           <li key={i}>
             <SmilesGallery
               smiles={{ [key]: [currentOptimumPoint[key]] }}
+              columns={columns}
               options={options}
               className="my-2"
             />
@@ -79,6 +81,7 @@ export default function ResultsDisplay({
               (acc, val) => ({ ...acc, [val]: [point.point[val]] }),
               {},
             )}
+            columns={columns}
             options={options}
             className="my-2"
           />
