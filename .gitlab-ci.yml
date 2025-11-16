@@ -35,7 +35,7 @@ build:
     DOCKER_DRIVER: overlay2
     DOCKER_TLS_CERTDIR: ""
   script:
-    - docker build -t "$CI_REGISTRY/$CI_REGISTRY_IMAGE:latest" ./
+    - docker build -t "$CI_REGISTRY/$CI_REGISTRY_IMAGE:latest" --build-arg CACHEBUST=$(date +%s) ./
     - docker push "$CI_REGISTRY/$CI_REGISTRY_IMAGE:latest"
   environment:
     name: production
