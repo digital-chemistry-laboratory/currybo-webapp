@@ -86,9 +86,15 @@ export default function Measurements({
     );
   };
 
-  const validate = (data: string[][]) => {
+  const validate = (data: string[][]): string | null => {
+    // data[0] is a column!
+    /*
+     * Rules for valid measurements:
+     * - all columns need to be the same length
+     * - at least one measurement required
+     */
     const lengths = data.map((r) => r.filter((v) => v).length);
-    const valid = new Set(lengths).size === 1;
+    const valid = new Set(lengths).size === 1 && lengths[0] > 0;
     return valid ? null : "All measurement column lengths need to be the same";
   };
 

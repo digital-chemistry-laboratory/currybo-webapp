@@ -12,8 +12,6 @@ import { useI18n } from "@/locales/client";
 import { useTRPC } from "@/trpc/client";
 import { useMutation } from "@tanstack/react-query";
 
-import CsvImport from "@/components/campaign/data/csvImport";
-
 import type { RunWithColumns, Options as RunOptions } from "@/types/types";
 import SmilesGallery from "@/components/smilesGallery";
 import Table from "@/components/campaign/data/table";
@@ -89,8 +87,15 @@ export default function Options({
     setOptions(getInitialOptions(run));
   }, [run]);
 
-  const validate = (data: string[][]) => {
-    return null;
+  const validate = (data: string[][]): string | null => {
+    // data[0] is a column
+    /*
+     * Rules for valid options:
+     * - at least one option for each column
+     */
+    const lengths = data.map((c) => c.length);
+    const min = Math.min(...lengths);
+    return min > 0 ? null : "All columns need at least one option";
   };
 
   const update = (data: string[][]) => {
@@ -112,11 +117,6 @@ export default function Options({
           </Tabs.List>
 
           <Tabs.Panel value="csvImport">
-            {/*<CsvImport
-              options={options}
-              setOptions={setOptions}
-              columns={run.columns.filter((c) => c.columnType !== "TARGET")}
-            />*/}
             <Table
               columns={run.columns.filter((c) => c.columnType !== "TARGET")}
               data={optionsAsTable}
@@ -153,6 +153,7 @@ export default function Options({
           className="mt-4"
           leftSection={<IconDeviceFloppy />}
           loading={loading}
+          disabled={validate(optionsAsTable) !== null}
         >
           {t("save")}
         </Button>
