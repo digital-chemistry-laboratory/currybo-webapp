@@ -15,7 +15,7 @@ RUN apt install -y curl wget
 RUN python3 -m venv venv
 ENV PATH="/currybo/venv/bin:$PATH"
 RUN source venv/bin/activate ; pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-ARG CACHEBUST
+ARG CACHEBUST=1
 RUN wget $( curl https://currybo.ethz.ch/api/lib -s )
 RUN source venv/bin/activate ; pip install /currybo/currybo*.whl
 
