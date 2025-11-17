@@ -103,7 +103,7 @@ export default function SmilesGallery({
               <div key={j}>
                 <div className="flex items-center max-w-48">
                   <span className="text-sm flex-1 block truncate">
-                    {getLabel(s)}
+                    {getLabel(String(s))}
                   </span>
                   <Tooltip label={t("copySmiles")}>
                     <ActionIcon
@@ -130,7 +130,7 @@ export default function SmilesGallery({
                   </>
                 ) : (
                   <div className="block rounded-md h-48 w-48 font-mono flex items-center justify-center bg-white dark:bg-black">
-                    <span>{getSmiles(s)}</span>
+                    <span>{getSmiles(String(s))}</span>
                   </div>
                 )}
               </div>
