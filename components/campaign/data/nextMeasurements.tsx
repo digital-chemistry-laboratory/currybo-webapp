@@ -105,7 +105,7 @@ function SingleNextMeasurement({
       const hits = nonTargets.map(
         (n) =>
           relevantMeasurements.find((m) => m.columnId === n.id)!.values[i] ===
-          smiles[n.name][0],
+          String(smiles[n.name][0]),
       );
       const found = hits.reduce((acc, val) => acc && val, true);
       if (found)
@@ -137,7 +137,7 @@ function SingleNextMeasurement({
       const val = targets.map((t) => t.id).includes(m.columnId)
         ? String(values[m.columnId])
         : smiles[columns.find((c) => c.id === m.columnId)!.name][0];
-      const updatedArr = [...m.values, val];
+      const updatedArr = [...m.values, val].map((v) => String(v));
       return {
         columnId: m.columnId,
         values: updatedArr,
@@ -171,7 +171,7 @@ function SingleNextMeasurement({
           .map((c) => (
             <NumberInput
               value={values[c.id]}
-              onChange={(e) => onChange(e, c.id)}
+              onChange={(e) => onChange(String(e), c.id)}
               label={c.name}
               placeholder="3.1415"
               key={c.id}
