@@ -1,0 +1,47 @@
+---
+title: Auth
+---
+
+# Authentication
+
+User authentication is implemented in [next-auth 4](https://next-auth.js.org/) using a custom [CredentialsProvider](https://next-auth.js.org/providers/credentials) and [ldapts](https://github.com/ldapts/ldapts) as a typesafe LDAP client.
+
+When a user enters their credentials on the [Login Page](/login), this info is passed to the authorize function and then used to fetch the user's data using their own credentials.
+
+- If this LDAP query returns the data, the query was successful and the user is authenticated
+- If this LDAP query returns an error, the login was not successful and the users gets an error message
+
+This data is then fet into the `session` function in order to store it in the session token.
+
+```mermaid
+sequenceDiagram
+    Client->>Server: Username / Password
+    Server->>ETH LDAP: Bind / Search for own data
+    ETH LDAP->>Server: User Data
+    Server->>Client: Session Token with user data
+```
+
+import { Callout } from "nextra/components";
+import Icon from "@/components/icon";
+
+<Callout type="info" emoji="ℹ️">
+  `ldapts` is a well-maintained and well-documented package. However, it lacks
+  the ability to configure mutiple LDAP servers to use as backup, so if "our"
+  LDAP server is offline, authentication will not work.
+</Callout>
+
+## Relevant Files
+
+import { FileTree } from "nextra/components";
+
+<FileTree>
+  <FileTree.Folder name="app" defaultOpen>
+    <FileTree.Folder name="api" defaultOpen>
+      <FileTree.Folder name="auth" defaultOpen>
+        <FileTree.Folder name="[...nextauth]" defaultOpen>
+          <FileTree.File name="route.ts" />
+        </FileTree.Folder>
+      </FileTree.Folder>
+    </FileTree.Folder>
+  </FileTree.Folder>
+</FileTree>

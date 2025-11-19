@@ -1,0 +1,93 @@
+import { IconTool } from "@tabler/icons-react";
+
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+
+import { Cards, Card } from "@/components/docs/cards";
+
+## So what does CurryBO do, exactly?
+ 
+Let's look at a specific example:
+
+<div className="w-full overflow-x-auto my-8 h-[180px] md:h-[252px]">
+  <div className="bg-white rounded-md p-4 border w-max h-[180px] md:h-[252px]">
+    <img className="w-full h-[148px] md:h-[220px]" src="/example_reaction.svg" />
+  </div>
+</div>
+
+This reaction type, called Deoxyfluorination, uses a sulfonyl fluoride to convert an alochol into a fluoride and uses a base as a catalyst.
+
+_The goal of this hypothetical case is to find the best sulfonyl fluoride at deoxyfluorinating alcohols._
+
+The naïve approach for this is to pick the above reaction, swap out the sulfonyl fluoride and measure the yield for each reaction. While this will give a hint in performance of a compound, this will leave out the factor of the alcohol, the base and potentially even more, like temperature or solvent.
+
+What CurryBO helps you figure out is what sulfonyl fluoride works best, on average, for _any_ alcohol or base. In more technical terms: We want to find the sulfonly fluoride that gives us the _highest **general** yield_.
+
+For that, we categorize the parameters that we define have an influence on the outcome into three categories:
+
+- A **Condition** is a parameter that we want to optimize the generality for. In this case, this is the sulfonyl fluoride.
+- A **Substrate** is a parameter that we vary that we will get a generality over. In this case, this is the alcohol and the base
+- A **Target** is a parameter that defines how good or bad a combination of conditions and substrates is. In this case, this is the yield.
+
+After you give CurryBO a list of possible conditions and substrates (e.g. the chemicals that you have access to), a list of measurements (all the yields that you have measured so far; at least one) and a list of objectives (what value(s) you want to optimize for), CurryBO will give you
+
+- A current estimated optimum, i.e. which sulfonyl fluoride it currently thinks works best, and what yield this will, on average, result in
+- A list of next points to measure that will increase optimum confidence the most, i.e. which combination of sulfonyl fluoride, alcohol and base to measure next and what yields to expect
+
+The cycle of asking CurryBO, then measuring the proposed combinations, is repeated as long as you still have some budget/time for more measurements, or think that CurryBO is still optimizing.
+
+<Alert>
+  <AlertTitle className="*:my-0">
+    Important
+  </AlertTitle>
+  <AlertDescription className="*:my-0">
+    Please keep in mind that the optimum CurryBO estimates is (probably) not gonna be the actual optimum, but it is gonna be the objectively best guess given your measured data. The more data points CurryBO gets, the more accurately it is gonna estimate the optimum.
+  </AlertDescription>
+</Alert>
+
+
+## But my case is Different!
+
+No worries, CurryBO includes a ton of configuration options to closely match your use case:
+
+<Cards>
+  <Card
+    title="Parameter Type"
+    href="/docs/currybo/data"
+    description="Your condition or substrate could be a molecule (e.g. catalyst), a value (e.g. temperature) or even a list of values, e.g. descriptors. By setting the parameter type, you can tell CurryBO how to interpret your data."
+    icon={<IconTool />}
+  />
+  <Card
+    title="Kernel"
+    href="/docs"
+    description="Not a chemical problem? Pick a kernel that is better suited to your type of task."
+    icon={<IconTool />}
+  />
+  <Card
+    title="Batch Size"
+    href="/docs/currybo/acquisition#batching-strategy"
+    description="The batch size configures how many next-to-measure points CurryBO will propose at once. If you have an automated setup for your reactions, setting a batch size allows you to fully parallelize."
+    icon={<IconTool />}
+  />
+  <Card
+    title="Aggregation Function"
+    href="/docs/currybo/aggregation"
+    description="The aggregation function determines how the generality over all substrates is calculated. With this, you can switch from e.g. optimizing for the best average yield to finding the condition that leads to the highest measured yield overall."
+    icon={<IconTool />}
+  />
+  <Card
+    title="Acquisition Strategy"
+    href="/docs/currybo/acquisition#acquisition_strategy"
+    description="The acquisition strategy defines how CurryBO searches for new points to mesaure. If CurryBO fails to converge fast enough, selecting a different acquisition strategy can give better results, but uses more compute."
+    icon={<IconTool />}
+  />
+  <Card
+    title="Utility Function"
+    href="/docs/currybo/acquisition#utility-function"
+    description="The utility function defines what criterion should be optimized for finding the next points."
+    icon={<IconTool />}
+  />
+</Cards>
+
+## Ready to try it out?
+
+Great! [Log In](/login) and go to [Campaigns](/campaigns) to create your first CurryBO campaign!

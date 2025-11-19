@@ -1,0 +1,67 @@
+stages:
+  - test
+  - build
+  - deploy
+
+test:
+  stage: build
+  image: docker:stable
+  services:
+    - name: "docker:dind"
+      entrypoint: ["env", "-u", "DOCKER_HOST"]
+      command: ["dockerd-entrypoint.sh"]
+      alias: docker
+  variables:
+    GIT_SUBMODULE_STRATEGY: normal
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker build -t "$CI_REGISTRY/$CI_REGISTRY_IMAGE:latest" --build-arg CACHEBUST=$(date +%s) ./
+  environment:
+    name: production
+  except:
+    - main
+
+build:
+  stage: build
+  image: docker:stable
+  services:
+    - name: "docker:24.0-dind"
+      entrypoint: ["env", "-u", "DOCKER_HOST"]
+      command: ["dockerd-entrypoint.sh"]
+      alias: docker
+  variables:
+    GIT_SUBMODULE_STRATEGY: normal
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker build -t "$CI_REGISTRY/$CI_REGISTRY_IMAGE:latest" --build-arg CACHEBUST=$(date +%s) ./
+    - docker push "$CI_REGISTRY/$CI_REGISTRY_IMAGE:latest"
+  environment:
+    name: production
+  only:
+    - main
+
+build_backup_manager:
+  stage: build
+  image: docker:stable
+  variables:
+    GIT_SUBMODULE_STRATEGY: normal
+    DOCKER_DRIVER: overlay2
+  script:
+    - docker build --cache-from "$CI_REGISTRY/currybo-backup-manager:latest" --pull -t "$CI_REGISTRY/currybo-backup-manager:latest" -f db-backup/Dockerfile .
+    - docker push "$CI_REGISTRY/currybo-backup-manager:latest"
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - chmod 500 $SSH_PRIVATE_KEY
+    - apk update && apk add openssh-client
+    - ssh -i $SSH_PRIVATE_KEY -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_HOST "docker service update --image $CI_REGISTRY/$CI_REGISTRY_IMAGE:latest currybo"
+  environment:
+    name: production
+  only:
+    - main

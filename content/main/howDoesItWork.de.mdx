@@ -1,0 +1,92 @@
+import { IconTool } from "@tabler/icons-react";
+
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+
+import { Cards, Card } from "@/components/docs/cards";
+
+## Was genau macht CurryBO?
+ 
+Schauen wir uns ein spezifisches Beispiel an:
+
+<div className="w-full overflow-x-auto my-8 h-[180px] md:h-[252px]">
+  <div className="bg-white rounded-md p-4 border w-max h-[180px] md:h-[252px]">
+    <img className="w-full h-[148px] md:h-[220px]" src="/example_reaction.svg" />
+  </div>
+</div>
+
+Dieser Reaktionstyp, der als Deoxyfluorierung bezeichnet wird, verwendet Sulfonylfluorid, um einen Alkohol in ein Fluorid umzuwandeln, und nutzt eine Base als Katalysator.
+
+_Das Ziel dieses hypothetischen Falls ist es, das beste Sulfonylfluorid für die Desoxyfluorierung von Alkoholen zu finden._
+
+Der naive Ansatz hierfür besteht darin, die oben genannte Reaktion auszuwählen, das Sulfonylfluorid auszutauschen und die Ausbeute für jede Reaktion zu messen. Dies gibt zwar einen Hinweis auf die Leistungsfähigkeit einer Verbindung, lässt jedoch den Faktor Alkohol, die Base und möglicherweise noch weitere Faktoren wie Temperatur oder Lösungsmittel ausser Acht.
+
+CurryBO hilft Ihnen dabei, herauszufinden, welches Sulfonylfluorid im Durchschnitt für _jeden_ Alkohol oder jede Base am besten geeignet ist. Technisch ausgedrückt: Wir möchten das Sulfonylfluorid finden, das uns die _höchste **allgemeine** Ausbeute_ liefert.
+
+Dazu kategorisieren wir die Parameter, die unserer Meinung nach einen Einfluss auf das Ergebnis haben, in drei Kategorien:
+
+- Eine **Bedingung** ist ein Parameter, dessen Allgemeingültigkeit wir optimieren möchten. In diesem Fall ist dies das Sulfonylfluorid.
+- Ein **Substrat** ist ein Parameter, den wir variieren, um eine Allgemeingültigkeit zu erreichen. In diesem Fall sind dies der Alkohol und die Base.
+- Ein **Output** ist ein Parameter, der definiert, wie gut oder schlecht eine Kombination aus Bedingungen und Substraten ist. In diesem Fall ist dies die Ausbeute.
+
+Nachdem Sie CurryBO eine Liste mit möglichen Bedingungen und Substraten (z. B. den Chemikalien, zu denen Sie Zugang haben), eine Liste mit Messwerten (alle bisher gemessenen Ausbeuten; mindestens eine) und eine Liste mit Zielen (welche Werte Sie optimieren möchten) gegeben haben, liefert CurryBO Ihnen
+
+- Ein aktuelles geschätztes Optimum, d. h. welches Sulfonylfluorid seiner Meinung nach derzeit am besten funktioniert und welche Ausbeute dies im Durchschnitt ergibt
+- Eine Liste der nächsten zu messenden Punkte, die die Zuverlässigkeit des Optimums am meisten erhöhen, d. h. welche Kombination aus Sulfonylfluorid, Alkohol und Base als nächstes gemessen werden sollte und welche Ausbeuten zu erwarten sind
+
+Der Zyklus aus Abfrage von CurryBO und Messung der vorgeschlagenen Kombinationen wird so lange wiederholt, wie Sie noch Budget/Zeit für weitere Messungen haben oder glauben, dass CurryBO noch optimiert.
+
+<Alert>
+  <AlertTitle className="*:my-0">
+    Wichtig
+  </AlertTitle>
+  <AlertDescription className="*:my-0">
+    Bitte beachten Sie, dass die von CurryBO geschätzten Optimalwerte (wahrscheinlich) nicht die tatsächlichen Optimalwerte sind, sondern die objektiv besten Schätzungen auf der Grundlage Ihrer gemessenen Daten. Je mehr Datenpunkte CurryBO erhält, desto genauer kann es die Optimalwerte schätzen.
+  </AlertDescription>
+</Alert>
+
+## Aber mein Fall ist anders!
+
+Keine Sorge, CurryBO bietet eine Vielzahl von Konfigurationsoptionen, die genau auf Ihren Anwendungsfall zugeschnitten sind:
+
+<Cards>
+  <Card
+    title="Parametertyp"
+    href="/docs/currybo/data"
+    description="Ihre Bedingung oder Ihr Substrat kann ein Molekül (z. B. Katalysator), ein Wert (z. B. Temperatur) oder sogar eine Liste von Werten sein, z. B. Deskriptoren. Durch Festlegen des Parametertyps können Sie CurryBO mitteilen, wie Ihre Daten interpretiert werden sollen."
+    icon={<IconTool />}
+  />
+  <Card
+    title="Kernel"
+    href="/docs"
+    description="Kein chemisches Problem? Wählen Sie einen Kernel, der besser zu Ihrer Art von Aufgabe passt."
+    icon={<IconTool />}
+  />
+  <Card
+    title="Batch Size"
+    href="/docs/currybo/acquisition#batching-strategy"
+    description="Die Batch-Grösse legt fest, wie viele Messpunkte CurryBO auf einmal vorschlägt. Wenn Sie über eine automatisierte Einrichtung für Ihre Reaktionen verfügen, können Sie durch Festlegen einer Batch-Grösse eine vollständige Parallelisierung erreichen."
+    icon={<IconTool />}
+  />
+  <Card
+    title="Aggregation Function"
+    href="/docs/currybo/aggregation"
+    description="Die Aggregationsfunktion bestimmt, wie die Allgemeinheit über alle Substrate berechnet wird. Damit können Sie beispielsweise von der Optimierung für den besten Durchschnittsertrag zu der Suche nach der Bedingung wechseln, die insgesamt zum höchsten gemessenen Ertrag führt."
+    icon={<IconTool />}
+  />
+  <Card
+    title="Acquisition Strategy"
+    href="/docs/currybo/acquisition#acquisition_strategy"
+    description="Die Erfassungsstrategie definiert, wie CurryBO nach neuen Punkten sucht, die gemessen werden sollen. Wenn CurryBO nicht schnell genug konvergiert, kann die Auswahl einer anderen Erfassungsstrategie zu besseren Ergebnissen führen, erfordert jedoch mehr Rechenleistung."
+    icon={<IconTool />}
+  />
+  <Card
+    title="Utility Function"
+    href="/docs/currybo/acquisition#utility-function"
+    description="Die Nutzenfunktion definiert, welches Kriterium für die Suche nach den nächsten Punkten optimiert werden soll."
+    icon={<IconTool />}
+  />
+</Cards>
+
+## Sind Sie bereit, es auszuprobieren?
+
+Grossartig! [Melden Sie sich an](/login) und gehen Sie zu [Kampagnen](/campaigns), um Ihre erste CurryBO-Kampagne zu erstellen!

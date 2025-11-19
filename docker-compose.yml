@@ -1,0 +1,42 @@
+services:
+  currybo-db:
+    image: postgres:15
+    restart: always
+    volumes:
+      - data-db:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=sup3rs3cr3t
+      - POSTGRES_DB=currybo
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "5432:5432"
+    networks:
+      - currybo
+
+  currybo:
+    image: matl-vs15.ethz.ch/currybo:latest
+    restart: always
+    depends_on:
+      - currybo-db
+    ports:
+      - 3000:3000
+    environment:
+      - DATABASE_URL=postgres://postgres:sup3rs3cr3t@currybo-db:5432/currybo?schema=public
+      - LDAP_URI=ldaps://ldaps-hit-2.ethz.ch
+      - AUTH_URL=http://localhost:3000
+      - AUTH_SECRET=!ChangeMe!
+      - CURRYBO_API_KEY=!ChangeMe!
+    networks:
+      - currybo
+
+volumes:
+  data-db:
+    driver: local
+
+networks:
+  currybo: {}

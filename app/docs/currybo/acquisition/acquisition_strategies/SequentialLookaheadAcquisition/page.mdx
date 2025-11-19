@@ -1,0 +1,26 @@
+---
+title: Sequential Lookahead Acquisition
+description: Use the utility function, apply its result and use the utility function again (2LA)
+---
+
+import { Steps } from "nextra/components";
+
+# Sequential Lookahead Acquisition
+
+The Sequential Lookahead acquisition strategy calls the utility function twice in a row (2LA, Two-Step Lookahead).
+
+## Algorithm
+
+<Steps>
+  ### Call Utility Function
+
+  Call the utility function. This results in a point that we should measure next.
+
+  ### Apply Point
+
+  Using the point gotten from the utility function, calculate the posterior mean at that point and condition the surrogate model on that new point.
+
+  ### Call Utility Function Again
+
+  Using the newly conditioned surrogate model, call the utility function once more to determine the next point to evaluate.
+</Steps>
