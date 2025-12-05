@@ -29,7 +29,7 @@ function getLocale(request: NextRequest, current: string) {
   return lang;
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const session = await auth();
 
   const headers = new Headers(request.headers);
@@ -75,5 +75,4 @@ export const config = {
   matcher: [
     "/((?!api|static|images|.*\\..*|_next|favicon.ico|robots.txt|serviceWorker).*)",
   ],
-  runtime: "nodejs",
 };

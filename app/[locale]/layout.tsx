@@ -27,7 +27,7 @@ export default async function RootLayout({
   params,
 }: Readonly<{
   children: React.ReactNode;
-  params: Promise<{ locale: "de" | "en" }>;
+  params: Promise<{ locale: string }>;
 }>) {
   const { locale } = await params;
 

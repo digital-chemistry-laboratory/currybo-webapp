@@ -6,11 +6,6 @@ import "nextra-theme-docs/style.css";
 
 import "katex/dist/katex.min.css";
 
-export const metadata = {
-  // Define your metadata here
-  // For more information on metadata API, see: https://nextjs.org/docs/app/building-your-application/optimizing/metadata
-};
-
 const navbar = (
   <Navbar
     logo={
@@ -43,15 +38,17 @@ export default async function RootLayout({
   );
 
   return (
-    <>
-      <Layout
-        navbar={navbar}
-        pageMap={pageMap}
-        docsRepositoryBase="https://gitlab.ethz.ch/digital-chemistry-laboratory/currybo/-/tree/main"
-        footer={footer}
-      >
-        {children}
-      </Layout>
-    </>
+    <html>
+      <body>
+        <Layout
+          navbar={navbar}
+          pageMap={pageMap}
+          docsRepositoryBase="https://gitlab.ethz.ch/digital-chemistry-laboratory/currybo/-/tree/main"
+          footer={footer}
+        >
+          {children}
+        </Layout>
+      </body>
+    </html>
   );
 }
