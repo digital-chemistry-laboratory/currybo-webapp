@@ -84,9 +84,9 @@ export default function Campaigns() {
     },
     {
       label: "Denmark ASGP",
-      options: "/datsets/Denmark_enhanced_ASGP_options.csv",
-      measurements: "/datsets/Denmark_enhanced_ASGP_mesaurements.csv",
-      full: "/datsets/Denmark_enhanced_ASGP_full.csv",
+      options: "/datasets/Denmark_enhanced_ASGP_options.csv",
+      measurements: "/datasets/Denmark_enhanced_ASGP_measurements.csv",
+      full: "/datasets/Denmark_enhanced_ASGP_full.csv",
       source: "Zahrt2019",
       comment: "Replaced Imine (SMILES) with an array of descriptors (ARRAY)",
     },
